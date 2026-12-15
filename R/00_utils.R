@@ -100,3 +100,22 @@ sum_columns <- function(d, cols) {
   for (k in cols) if (k %in% names(d)) total <- total + as_num0(d[[k]])
   total
 }
+
+# Walk a nested list without assuming the shape. An API that returns a plain
+# string where an object was expected - a tag as "Migrated" rather than
+# {id, name}, an owner as a username rather than a record - would otherwise
+# stop the whole read with "$ operator is invalid for atomic vectors".
+pluck <- function(x, ...) {
+  for (key in c(...)) {
+    if (!is.list(x) || is.null(names(x))) return(NULL)
+    x <- x[[key]]
+    if (is.null(x)) return(NULL)
+  }
+  x
+}
+
+# Does this look like a content item rather than an error body, an envelope
+# or some other thing a server handed back?
+is_content_item <- function(x) {
+  is.list(x) && !is.null(names(x)) && has_text(as.character(pluck(x, "guid") %||% ""))
+}

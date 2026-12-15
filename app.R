@@ -112,8 +112,14 @@ server <- function(input, output, session) {
         fetch_inventory(CFG, progress = function(msg, value) {
           setProgress(value = value, detail = msg)
         }),
-        error = function(e) structure(
-          list(msg = api_redact(conditionMessage(e), CFG$api_key)), class = "cad_error"))
+        # Name the step. "$ operator is invalid for atomic vectors" on its own
+        # tells nobody anything; "while reading the content catalog" does.
+        error = function(e) {
+          msg <- api_redact(conditionMessage(e), CFG$api_key)
+          step <- fetch_current_step()
+          structure(list(msg = if (has_text(step)) sprintf("%s (while %s)", msg, step) else msg),
+                    class = "cad_error")
+        })
 
       if (inherits(result, "cad_error")) {
         inventory(NULL)

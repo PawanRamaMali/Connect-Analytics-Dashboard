@@ -33,22 +33,29 @@ migration_tag_values <- function(tags_df, category) {
   empty_df(id = id[keep], name = nm[keep])
 }
 
+# A tag may arrive as {id, name, ...} or, on some servers, as a bare string.
+# Both are handled: field() returns the field of an object, or the string
+# itself when there is no object to look inside.
+tag_list <- function(it) {
+  tg <- pluck(it, "tags")
+  if (is.null(tg) || !length(tg)) return(list())
+  if (!is.null(names(tg))) list(tg) else tg
+}
+
+tag_field <- function(t, field) {
+  if (is.list(t)) api_cell(pluck(t, field)) else api_cell(t)
+}
+
 content_tag_ids <- function(items) {
   lapply(items, function(it) {
-    tg <- it$tags
-    if (is.null(tg) || !length(tg)) return(character(0))
-    if (!is.null(names(tg))) tg <- list(tg)
-    ids <- vapply(tg, function(t) api_cell(t$id), character(1), USE.NAMES = FALSE)
+    ids <- vapply(tag_list(it), tag_field, character(1), field = "id", USE.NAMES = FALSE)
     ids[has_text(ids)]
   })
 }
 
 content_tag_names <- function(items) {
   vapply(items, function(it) {
-    tg <- it$tags
-    if (is.null(tg) || !length(tg)) return(NA_character_)
-    if (!is.null(names(tg))) tg <- list(tg)
-    nm <- vapply(tg, function(t) api_cell(t$name), character(1), USE.NAMES = FALSE)
+    nm <- vapply(tag_list(it), tag_field, character(1), field = "name", USE.NAMES = FALSE)
     nm <- nm[has_text(nm)]
     if (!length(nm)) NA_character_ else paste(sort(unique(nm)), collapse = ", ")
   }, character(1), USE.NAMES = FALSE)
@@ -117,8 +124,17 @@ inventory_summary_row <- function(catalog, at = Sys.time()) {
 
 # --- main assembly ----------------------------------------------------------
 
+# Which step the read is on, so that a failure can say where it happened
+# rather than surfacing a bare R message with no context.
+.fetch_state <- new.env(parent = emptyenv())
+fetch_current_step <- function() .fetch_state$step %||% NA_character_
+
 fetch_inventory <- function(cfg, progress = NULL) {
-  step <- function(msg, value = NULL) if (is.function(progress)) progress(msg, value)
+  .fetch_state$step <- "connecting to the platform"
+  step <- function(msg, value = NULL) {
+    .fetch_state$step <- tolower(msg)
+    if (is.function(progress)) progress(msg, value)
+  }
   log <- new_fetch_log()
   now <- Sys.time()
   window <- list(start = now - cfg$lookback_days * 86400, end = now)
@@ -193,8 +209,12 @@ fetch_inventory <- function(cfg, progress = NULL) {
   }
   # include=owner gives the username inline; the directory fills in e-mail and
   # covers servers that ignore the include.
-  inline_owner <- vapply(items, function(it) api_cell(it$owner$username), character(1),
-                         USE.NAMES = FALSE)
+  # include=owner normally gives an object, but a server that gives a bare
+  # username instead must not take the whole read down with it.
+  inline_owner <- vapply(items, function(it) {
+    owner <- pluck(it, "owner")
+    if (is.list(owner)) api_cell(pluck(owner, "username")) else api_cell(owner)
+  }, character(1), USE.NAMES = FALSE)
   dir_username <- lookup("username")
   catalog$owner_username <- ifelse(has_text(dir_username), dir_username, inline_owner)
   catalog$owner_email <- lookup("email")
@@ -215,9 +235,20 @@ fetch_inventory <- function(cfg, progress = NULL) {
             else "No tag category with this name; status falls back to the register and the target server.")
 
   catalog$all_tags <- content_tag_names(items)
-  catalog$tag_status_raw <- vapply(content_tag_ids(items), function(ids) {
-    hit <- tag_values$name[match(ids, tag_values$id)]
+  ids_per_item <- content_tag_ids(items)
+  names_per_item <- lapply(items, function(it) {
+    nm <- vapply(tag_list(it), tag_field, character(1), field = "name", USE.NAMES = FALSE)
+    nm[has_text(nm)]
+  })
+  # Match on the tag id, then on the tag name. A tag that arrives as a bare
+  # string has no id to match on, and the name is all there is to go by.
+  catalog$tag_status_raw <- vapply(seq_along(items), function(i) {
+    hit <- tag_values$name[match(ids_per_item[[i]], tag_values$id)]
     hit <- hit[!is.na(hit)]
+    if (!length(hit)) {
+      by_name <- names_per_item[[i]][names_per_item[[i]] %in% tag_values$name]
+      hit <- by_name
+    }
     if (!length(hit)) NA_character_ else hit[1]
   }, character(1), USE.NAMES = FALSE)
 

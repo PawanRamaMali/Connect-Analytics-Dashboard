@@ -268,7 +268,23 @@ api_collect_content <- function(client, include = NULL, page_size = 500L,
   first <- client$get_json("/v1/content", base_query)
   if (is.null(first)) return(list(items = list(), paged = FALSE, complete = TRUE))
 
-  guid_of <- function(x) tolower(trimws(api_cell(x$guid)))
+  # A page can contain something that is not a content item at all: an error
+  # body served with a 200, an envelope, a bare string. Keep only what has a
+  # GUID, so nothing downstream has to defend itself against the rest.
+  guid_of <- function(x) {
+    g <- pluck(x, "guid")
+    if (is.null(g)) NA_character_ else tolower(trimws(as.character(g)[1]))
+  }
+  keep_items <- function(rows) {
+    if (!length(rows)) return(list())
+    ok <- vapply(rows, is_content_item, logical(1))
+    if (!all(ok)) {
+      note("REVIEW", sum(!ok),
+           sprintf("Ignored %d response %s with no content GUID.", sum(!ok),
+                   if (sum(!ok) == 1L) "entry" else "entries"))
+    }
+    rows[ok]
+  }
 
   # Case 1: the server returned a paging envelope, so it paginates.
   if (is.list(first) && !is.null(names(first)) && "results" %in% names(first)) {
@@ -280,14 +296,14 @@ api_collect_content <- function(client, include = NULL, page_size = 500L,
         client$get_json("/v1/content", c(base_query,
                                          list(page_number = page, page_size = page_size)))
       }
-      rows <- api_rows(res)
+      rows <- keep_items(api_rows(res))
       if (!length(rows)) break
       ids <- vapply(rows, guid_of, character(1), USE.NAMES = FALSE)
       fresh <- !ids %in% seen
       if (!any(fresh)) break
       items <- c(items, rows[fresh])
       seen <- c(seen, ids[fresh])
-      total <- suppressWarnings(as.integer(res$total %||% NA))
+      total <- suppressWarnings(as.integer(pluck(res, "total") %||% NA))
       if (!is.na(total) && length(seen) >= total) break
       # Deliberately no "fewer rows than I asked for, so that was the last
       # page" shortcut: servers cap page_size to their own maximum, so every
@@ -306,12 +322,13 @@ api_collect_content <- function(client, include = NULL, page_size = 500L,
   }
 
   # Case 2: a bare array. Probe for a second page before trusting it.
-  items <- if (is.list(first) && is.null(names(first))) first else list(first)
+  items <- keep_items(if (is.list(first) && is.null(names(first))) first else list(first))
+  if (!length(items)) return(list(items = list(), paged = FALSE, complete = TRUE))
   seen <- vapply(items, guid_of, character(1), USE.NAMES = FALSE)
 
   probe <- tryCatch(
-    api_rows(client$get_json("/v1/content",
-                             c(base_query, list(page_number = 2L, page_size = page_size)))),
+    keep_items(api_rows(client$get_json(
+      "/v1/content", c(base_query, list(page_number = 2L, page_size = page_size))))),
     error = function(e) NULL)
   probe_ids <- if (length(probe)) vapply(probe, guid_of, character(1), USE.NAMES = FALSE) else character(0)
   if (!length(probe_ids) || !any(!probe_ids %in% seen)) {
@@ -326,9 +343,8 @@ api_collect_content <- function(client, include = NULL, page_size = 500L,
   seen <- c(seen, probe_ids[!probe_ids %in% seen])
   page <- 3L
   repeat {
-    rows <- api_rows(client$get_json("/v1/content",
-                                     c(base_query,
-                                       list(page_number = page, page_size = page_size))))
+    rows <- keep_items(api_rows(client$get_json(
+      "/v1/content", c(base_query, list(page_number = page, page_size = page_size)))))
     if (!length(rows)) break
     ids <- vapply(rows, guid_of, character(1), USE.NAMES = FALSE)
     fresh <- !ids %in% seen
