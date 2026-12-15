@@ -1,0 +1,92 @@
+# ---------------------------------------------------------------------------
+# Connect Analytics Dashboard - small shared helpers
+# ---------------------------------------------------------------------------
+
+`%||%` <- function(x, y) if (is.null(x) || length(x) == 0L || all(is.na(x))) y else x
+
+has_text <- function(x) {
+  x <- as.character(x)
+  !is.na(x) & nzchar(trimws(x))
+}
+
+blank_na <- function(x) {
+  x <- as.character(x)
+  x[is.na(x)] <- ""
+  x
+}
+
+iso_utc <- function(t) format(as.POSIXct(t), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+
+parse_time <- function(x) suppressWarnings(lubridate::ymd_hms(x, quiet = TRUE, tz = "UTC"))
+
+# --- number and date formatting --------------------------------------------
+
+fmt_int <- function(x) {
+  x <- suppressWarnings(as.numeric(x))
+  ifelse(is.na(x), "--", formatC(x, format = "d", big.mark = ","))
+}
+
+fmt_pct <- function(x, digits = 0) {
+  x <- suppressWarnings(as.numeric(x))
+  ifelse(is.na(x), "--", paste0(formatC(100 * x, format = "f", digits = digits), "%"))
+}
+
+fmt_compact <- function(x) {
+  vapply(suppressWarnings(as.numeric(x)), function(v) {
+    if (is.na(v)) return("--")
+    if (abs(v) >= 1e6) return(paste0(formatC(v / 1e6, format = "f", digits = 1), "M"))
+    if (abs(v) >= 1e4) return(paste0(formatC(v / 1e3, format = "f", digits = 1), "K"))
+    formatC(v, format = "d", big.mark = ",")
+  }, character(1), USE.NAMES = FALSE)
+}
+
+pluralise <- function(n, one, many = paste0(one, "s")) {
+  paste(fmt_int(n), if (isTRUE(n == 1L)) one else many)
+}
+
+# "0d ago" reads oddly for something opened this morning.
+fmt_days_ago <- function(days) {
+  vapply(suppressWarnings(as.numeric(days)), function(x) {
+    if (is.na(x)) return("--")
+    if (x <= 0) return("today")
+    if (x == 1) return("yesterday")
+    if (x < 365) return(paste0(formatC(x, format = "d"), "d ago"))
+    paste0(formatC(x / 365, format = "f", digits = 1), "y ago")
+  }, character(1), USE.NAMES = FALSE)
+}
+
+fmt_ago <- function(from, to = Sys.time()) {
+  secs <- as.numeric(difftime(to, from, units = "secs"))
+  if (is.na(secs)) return("unknown")
+  if (secs < 90) return("just now")
+  mins <- secs / 60
+  if (mins < 90) return(sprintf("%d min ago", round(mins)))
+  hours <- mins / 60
+  if (hours < 36) return(sprintf("%d h ago", round(hours)))
+  sprintf("%d d ago", round(hours / 24))
+}
+
+# --- data frame helpers -----------------------------------------------------
+
+empty_df <- function(...) {
+  cols <- list(...)
+  as.data.frame(cols, stringsAsFactors = FALSE)
+}
+
+# Safe column read: a correctly sized vector even when the field is absent.
+col_or <- function(d, nm, default = NA_character_) {
+  n <- if (is.data.frame(d)) nrow(d) else 0L
+  if (is.data.frame(d) && nm %in% names(d)) as.character(d[[nm]]) else rep(default, n)
+}
+
+as_lgl <- function(x) {
+  x <- as.logical(x)
+  x[is.na(x)] <- FALSE
+  x
+}
+
+# Counts for a fixed set of levels, in level order, with zeros kept.
+count_levels <- function(x, levels) {
+  tb <- table(factor(as.character(x), levels = levels))
+  stats::setNames(as.integer(tb), levels)
+}

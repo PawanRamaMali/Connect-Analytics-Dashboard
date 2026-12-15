@@ -1,0 +1,6 @@
+content_guid,migration_status,decision_date,decided_by,target_url,notes,updated_utc
+0f1a2b3c-4d5e-4f60-8718-9a0b1c2d3e4f,Migrated,2026-10-02,a.reviewer,https://target.example.com/content/0f1a2b3c/,Validated on the target and signed off,2026-10-02T09:14:00Z
+1a2b3c4d-5e6f-4071-8829-0b1c2d3e4f50,In progress,2026-11-18,a.reviewer,,Rebuilding the database connection against the new host,2026-11-18T16:02:11Z
+2b3c4d5e-6f70-4182-893a-1c2d3e4f5061,To migrate,2026-11-20,b.reviewer,,Owner confirmed it is still needed; queued behind the shared pin,2026-11-20T11:40:55Z
+3c4d5e6f-7081-4293-8a4b-2d3e4f506172,On hold,2026-11-25,b.reviewer,,Blocked on a file-share mount that has no target equivalent yet,2026-11-25T08:21:30Z
+4d5e6f70-8192-43a4-8b5c-3e4f50617283,Retire,2026-12-01,c.reviewer,,Superseded by the combined reporting app; archive the bundle and remove,2026-12-01T14:07:45Z

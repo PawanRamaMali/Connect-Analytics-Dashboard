@@ -1,0 +1,86 @@
+# Connect Analytics Dashboard - environment variables
+#
+# Copy this file to `.Renviron` beside app.R and fill in your own values, or
+# set the same variables in the environment of whatever runs the app. The real
+# `.Renviron` is already ignored by git, so the API key never reaches the
+# repository.
+
+# Required
+# -----------------------------------------------------------------------------
+# Base URL of the Connect server, scheme and host only - no path, no trailing
+# slash and no /__api__ suffix.
+CONNECT_SERVER=https://connect.example.com
+
+# An API key belonging to a Connect *administrator*. A publisher key only sees
+# that publisher's own content, which makes the estate look far smaller than it
+# is. The dashboard only ever issues GET requests with this key.
+CONNECT_API_KEY=replace-with-an-administrator-api-key
+
+# Snapshots (optional, recommended)
+# -----------------------------------------------------------------------------
+# Reading a large estate takes long enough that doing it on every page load is
+# unkind. Name a pin and the dashboard stores what it read there, so the next
+# viewer opens it in a fraction of a second. Each snapshot also leaves one row
+# in a companion "<name>-history" pin, which is what the migration-progress
+# chart plots: without it, progress can only be shown as of today.
+# CONNECT_SNAPSHOT_PIN=yourname/connect-analytics-snapshot
+
+# Where pins live. Unset, they go to the Connect server named above using the
+# same API key. Point this at a directory to use a local folder board instead,
+# which is handy for development.
+# CONNECT_PIN_BOARD_PATH=/var/lib/connect-analytics/pins
+
+# How old a snapshot may be before the dashboard reads the platform again.
+# Set to 0 to always read live while still writing snapshots for the history.
+# CONNECT_SNAPSHOT_MAX_AGE_MINUTES=60
+
+# Set to false to read snapshots without ever writing one.
+# CONNECT_SNAPSHOT_WRITE=true
+
+# How many history points to keep. The oldest are dropped past this.
+# CONNECT_SNAPSHOT_HISTORY=120
+
+# Target platform (optional)
+# -----------------------------------------------------------------------------
+# If you are migrating to a second Connect server, set both of these and any
+# application whose name or title already exists there is reported as Migrated
+# unless the decision register says otherwise.
+# CONNECT_TARGET_SERVER=https://target.example.com
+# CONNECT_TARGET_API_KEY=replace-with-a-target-api-key
+
+# Where decisions are stored
+# -----------------------------------------------------------------------------
+# By default a CSV file. On a deployed app the container's filesystem is not
+# shared and may be replaced, so prefer a pin: every viewer and every container
+# then sees the same decisions.
+# CONNECT_REGISTER_PATH=data/migration_register.csv
+# CONNECT_REGISTER_PIN=yourname/connect-analytics-register
+
+# Name of the Connect tag category that holds migration status values.
+# CONNECT_MIGRATION_TAG_CATEGORY=Migration
+
+# Reading the platform (optional)
+# -----------------------------------------------------------------------------
+# How far back to read usage, in days (1-730).
+# CONNECT_USAGE_LOOKBACK_DAYS=90
+
+# Per-request timeout, in seconds.
+# CONNECT_TIMEOUT_SECONDS=60
+
+# Page size for paged endpoints, and the cap on usage pages per stream. Raise
+# the page cap for a very large estate or a long lookback window; a cap that
+# was hit is reported in the fetch log rather than passed off as the full data.
+# CONNECT_PAGE_SIZE=500
+# CONNECT_MAX_USAGE_PAGES=60
+
+# Set to false to skip the usage endpoints entirely. The activity columns then
+# read "Usage unavailable" rather than reporting a misleading zero.
+# CONNECT_FETCH_USAGE=true
+
+# Set to false to make the dashboard strictly read-only: the Decisions tab
+# stops offering to write to the register.
+# CONNECT_ALLOW_REGISTER_EDIT=true
+
+# Set to false to let a non-administrator key through. The inventory is then
+# only that user's own content, so treat every total as partial.
+# CONNECT_REQUIRE_ADMIN=true

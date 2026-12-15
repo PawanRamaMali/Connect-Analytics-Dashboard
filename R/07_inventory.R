@@ -1,0 +1,319 @@
+# ---------------------------------------------------------------------------
+# Connect Analytics Dashboard - inventory assembly
+#
+# Reads the content catalog, owners, migration tags, recorded usage and, when
+# a target platform is configured, the target catalog. Everything is combined
+# into one application-level table plus a fetch log recording exactly which
+# calls succeeded, so a failed call is never silently read as a zero.
+# ---------------------------------------------------------------------------
+
+INTERACTIVE_MODES <- c("shiny", "rmd-shiny", "quarto-shiny", "python-shiny", "python-dash",
+                       "python-streamlit", "python-bokeh", "python-panel", "python-gradio",
+                       "jupyter-voila")
+
+STATIC_API_MODES <- c("static", "rmd-static", "quarto-static", "jupyter-static", "api",
+                      "python-api", "python-fastapi", "python-flask",
+                      "tensorflow-saved-model", "nodejs", "pin")
+
+CLASS_LEVELS <- c("Interactive", "Static or API", "Unpublished draft",
+                  "Unclassified content type")
+
+# --- tags -------------------------------------------------------------------
+
+# Connect tags are a two-level tree: a category with no parent, and its values.
+migration_tag_values <- function(tags_df, category) {
+  none <- empty_df(id = character(0), name = character(0))
+  if (is.null(tags_df) || !nrow(tags_df)) return(none)
+  id <- col_or(tags_df, "id")
+  nm <- col_or(tags_df, "name")
+  parent <- col_or(tags_df, "parent_id")
+  cat_id <- id[!has_text(parent) & tolower(trimws(nm)) == tolower(trimws(category))]
+  if (!length(cat_id)) return(none)
+  keep <- parent %in% cat_id
+  empty_df(id = id[keep], name = nm[keep])
+}
+
+content_tag_ids <- function(items) {
+  lapply(items, function(it) {
+    tg <- it$tags
+    if (is.null(tg) || !length(tg)) return(character(0))
+    if (!is.null(names(tg))) tg <- list(tg)
+    ids <- vapply(tg, function(t) api_cell(t$id), character(1), USE.NAMES = FALSE)
+    ids[has_text(ids)]
+  })
+}
+
+content_tag_names <- function(items) {
+  vapply(items, function(it) {
+    tg <- it$tags
+    if (is.null(tg) || !length(tg)) return(NA_character_)
+    if (!is.null(names(tg))) tg <- list(tg)
+    nm <- vapply(tg, function(t) api_cell(t$name), character(1), USE.NAMES = FALSE)
+    nm <- nm[has_text(nm)]
+    if (!length(nm)) NA_character_ else paste(sort(unique(nm)), collapse = ", ")
+  }, character(1), USE.NAMES = FALSE)
+}
+
+# --- status resolution ------------------------------------------------------
+
+# Combine the decision register, the platform tag and the target catalog into
+# one status per application, recording which source decided it. Kept separate
+# from the fetch so that saving a decision re-resolves instantly, without
+# calling the platform again.
+resolve_status <- function(catalog, register, cfg) {
+  n <- nrow(catalog)
+  if (!n) return(catalog)
+  if (!"tag_status_raw" %in% names(catalog)) catalog$tag_status_raw <- rep(NA_character_, n)
+  if (!"found_on_target" %in% names(catalog)) catalog$found_on_target <- rep(FALSE, n)
+
+  register <- coerce_register(register)
+  idx <- match(catalog$guid, register$content_guid)
+  reg_status <- register$migration_status[idx]
+
+  status <- rep(NA_character_, n)
+  source <- rep(NA_character_, n)
+
+  from_register <- has_text(reg_status)
+  status[from_register] <- normalize_status(reg_status[from_register])
+  source[from_register] <- "Decision register"
+
+  from_tag <- is.na(status) & has_text(catalog$tag_status_raw)
+  status[from_tag] <- normalize_status(catalog$tag_status_raw[from_tag])
+  source[from_tag] <- sprintf("Platform tag (%s)", cfg$tag_category)
+
+  from_target <- is.na(status) & as_lgl(catalog$found_on_target)
+  status[from_target] <- "Migrated"
+  source[from_target] <- "Found on the target platform"
+
+  status[is.na(status)] <- "Not decided"
+  source[is.na(source)] <- "No record yet"
+
+  catalog$migration_status <- status
+  catalog$status_source <- source
+  catalog$settled <- status_is_settled(status)
+  catalog$decision_notes <- register$notes[idx]
+  catalog$decided_by <- register$decided_by[idx]
+  catalog$decision_date <- register$decision_date[idx]
+  catalog$recorded_target_url <- register$target_url[idx]
+  catalog$decision_recorded <- status != "Not decided"
+  catalog
+}
+
+# A compact roll-up, small enough to append to the history pin on every
+# snapshot and therefore cheap to plot as a trend.
+inventory_summary_row <- function(catalog, at = Sys.time()) {
+  counts <- count_levels(catalog$migration_status, STATUS_LEVELS)
+  row <- empty_df(
+    recorded_utc = iso_utc(at),
+    applications = nrow(catalog),
+    settled = sum(as_lgl(catalog$settled)),
+    decided = sum(catalog$migration_status != "Not decided"),
+    active = sum(catalog$activity == "Active", na.rm = TRUE),
+    recorded_events = sum(as_num0(catalog$total_events))
+  )
+  for (s in STATUS_LEVELS) row[[make.names(s)]] <- unname(counts[[s]])
+  row
+}
+
+# --- main assembly ----------------------------------------------------------
+
+fetch_inventory <- function(cfg, progress = NULL) {
+  step <- function(msg, value = NULL) if (is.function(progress)) progress(msg, value)
+  log <- new_fetch_log()
+  now <- Sys.time()
+  window <- list(start = now - cfg$lookback_days * 86400, end = now)
+
+  step("Connecting to the platform", 0.03)
+  client <- api_client(cfg$server, cfg$api_key, cfg$timeout_seconds, "source")
+
+  me <- api_whoami(client)
+  log_fetch(log, "Identity", "OK", 1L, sprintf("Signed in as %s (%s)", me$username, me$user_role))
+  if (isTRUE(cfg$require_admin) && !identical(me$user_role, "administrator")) {
+    stop(sprintf(paste0("The API key belongs to '%s' with role '%s'. A full inventory needs an ",
+                        "administrator key, otherwise only that user's own content is visible. ",
+                        "Set CONNECT_REQUIRE_ADMIN=false to continue with a partial view."),
+                 me$username, me$user_role), call. = FALSE)
+  }
+  server_version <- api_server_version(client)
+
+  step("Reading the content catalog", 0.12)
+  # include=tags,owner collapses what would otherwise be two calls per app.
+  items <- NULL
+  for (inc in list(list(include = "tags,owner"), list(include = "tags"), list())) {
+    attempt <- try_section(log, sprintf("Catalog (include=%s)", inc$include %||% "none"),
+                           cfg$api_key,
+                           function() api_rows(client$get_json("/v1/content", inc)))
+    if (attempt$ok && length(attempt$value)) {
+      items <- attempt$value
+      break
+    }
+  }
+  if (is.null(items) || !length(items)) {
+    stop(paste("The content catalog came back empty. Check that the API key is an",
+               "administrator key for this server."), call. = FALSE)
+  }
+
+  catalog <- api_table(items)
+  if (!"guid" %in% names(catalog)) stop("The catalog response contained no GUIDs.", call. = FALSE)
+  catalog$guid <- tolower(trimws(col_or(catalog, "guid")))
+  keep <- has_text(catalog$guid) & !duplicated(catalog$guid)
+  catalog <- catalog[keep, , drop = FALSE]
+  items <- items[keep]
+  rownames(catalog) <- NULL
+  guids <- catalog$guid
+
+  step("Resolving owners", 0.22)
+  users_res <- try_section(log, "Users", cfg$api_key, function() {
+    api_paged_numbered(client, "/v1/users", page_size = cfg$page_size)
+  })
+  users <- users_res$value %||% data.frame()
+  owner_guid <- tolower(col_or(catalog, "owner_guid"))
+  user_idx <- if (nrow(users) && "guid" %in% names(users)) {
+    match(owner_guid, tolower(col_or(users, "guid")))
+  } else {
+    rep(NA_integer_, nrow(catalog))
+  }
+  lookup <- function(field) {
+    if (!nrow(users)) return(rep(NA_character_, nrow(catalog)))
+    col_or(users, field)[user_idx]
+  }
+  # include=owner gives the username inline; the directory fills in e-mail and
+  # covers servers that ignore the include.
+  inline_owner <- vapply(items, function(it) api_cell(it$owner$username), character(1),
+                         USE.NAMES = FALSE)
+  dir_username <- lookup("username")
+  catalog$owner_username <- ifelse(has_text(dir_username), dir_username, inline_owner)
+  catalog$owner_email <- lookup("email")
+  catalog$owner_locked <- lookup("locked")
+  catalog$owner_name <- trimws(paste(blank_na(lookup("first_name")), blank_na(lookup("last_name"))))
+  catalog$owner_name[!has_text(catalog$owner_name)] <- NA_character_
+  catalog$owner_label <- ifelse(has_text(catalog$owner_username), catalog$owner_username,
+                                "Unresolved owner")
+
+  step("Reading migration tags", 0.32)
+  tags_res <- try_section(log, "Tags", cfg$api_key, function() {
+    api_table(api_rows(client$get_json("/v1/tags")))
+  })
+  tag_values <- migration_tag_values(tags_res$value, cfg$tag_category)
+  log_fetch(log, sprintf("Migration tag category '%s'", cfg$tag_category),
+            if (nrow(tag_values)) "OK" else "EMPTY", nrow(tag_values),
+            if (nrow(tag_values)) paste(tag_values$name, collapse = ", ")
+            else "No tag category with this name; status falls back to the register and the target server.")
+
+  catalog$all_tags <- content_tag_names(items)
+  catalog$tag_status_raw <- vapply(content_tag_ids(items), function(ids) {
+    hit <- tag_values$name[match(ids, tag_values$id)]
+    hit <- hit[!is.na(hit)]
+    if (!length(hit)) NA_character_ else hit[1]
+  }, character(1), USE.NAMES = FALSE)
+
+  step("Reading recorded usage", 0.45)
+  usage <- usage_collect(client, cfg, guids, log, window)
+  totals <- usage$totals[match(guids, usage$totals$content_guid), , drop = FALSE]
+  for (nm in setdiff(names(totals), "content_guid")) catalog[[nm]] <- totals[[nm]]
+  catalog$total_events <- as_num0(catalog$session_events) + as_num0(catalog$visit_events)
+  if (!isTRUE(usage$ok)) catalog$total_events <- NA_real_
+
+  last_use <- pmax(parse_time(catalog$session_last), parse_time(catalog$visit_last), na.rm = TRUE)
+  catalog$last_activity <- ifelse(is.na(last_use), NA_character_, iso_utc(last_use))
+  catalog$days_since_activity <- as.numeric(floor(difftime(now, last_use, units = "days")))
+
+  step("Classifying applications", 0.68)
+  mode <- tolower(col_or(catalog, "app_mode"))
+  bundle <- col_or(catalog, "bundle_id")
+  published <- has_text(bundle) & bundle != "0"
+  catalog$published <- published
+  catalog$app_class <- ifelse(
+    !published, "Unpublished draft",
+    ifelse(mode %in% INTERACTIVE_MODES, "Interactive",
+           ifelse(mode %in% STATIC_API_MODES, "Static or API", "Unclassified content type")))
+  catalog$last_deployed <- col_or(catalog, "last_deployed_time")
+  catalog$days_since_deploy <- as.numeric(floor(difftime(now, parse_time(catalog$last_deployed),
+                                                         units = "days")))
+  catalog$activity <- usage_activity(catalog, published, usage$ok, now)
+  access <- col_or(catalog, "access_type")
+  catalog$access_scope <- ifelse(access == "all", "Anyone, including anonymous",
+                          ifelse(access == "logged_in", "All signed-in users",
+                          ifelse(access == "acl", "Named users and groups", "Unknown")))
+
+  step("Checking the target platform", 0.80)
+  target <- target_catalog(cfg, log)
+  src_name <- tolower(trimws(col_or(catalog, "name")))
+  src_title <- tolower(trimws(col_or(catalog, "title")))
+  catalog$found_on_target <- (has_text(src_name) & src_name %in% target$names) |
+                             (has_text(src_title) & src_title %in% target$titles)
+  catalog$target_match_url <- unname(target$urls[src_name])
+
+  step("Resolving migration status", 0.90)
+  store <- register_store(cfg)
+  register <- tryCatch(store$read(), error = function(e) {
+    log_fetch(log, "Decision register", "ERROR", NA_integer_,
+              substr(api_redact(conditionMessage(e), cfg$api_key), 1L, 300L))
+    empty_register()
+  })
+  catalog <- resolve_status(catalog, register, cfg)
+
+  catalog$app_url <- ifelse(has_text(col_or(catalog, "dashboard_url")),
+                            col_or(catalog, "dashboard_url"),
+                            paste0(cfg$server, "/connect/#/apps/", catalog$guid))
+  catalog$display_name <- ifelse(has_text(col_or(catalog, "title")), col_or(catalog, "title"),
+                          ifelse(has_text(col_or(catalog, "name")), col_or(catalog, "name"),
+                                 catalog$guid))
+
+  log_unrecognised(log, "Register values",
+                   register$migration_status[match(catalog$guid, register$content_guid)])
+  log_unrecognised(log, "Tag values", catalog$tag_status_raw)
+
+  step("Done", 1)
+  structure(list(
+    catalog = catalog,
+    usage_daily = usage$daily,
+    register = register,
+    tag_values = tag_values,
+    log = fetch_log_table(log),
+    meta = list(
+      server = cfg$server,
+      target_server = cfg$target_server,
+      server_version = server_version,
+      signed_in_as = me$username,
+      signed_in_role = me$user_role,
+      fetched_at = now,
+      window_start = window$start,
+      lookback_days = cfg$lookback_days,
+      usage_ok = usage$ok,
+      usage_truncated = usage$truncated,
+      target_checked = isTRUE(cfg$has_target),
+      register_source = store$describe,
+      n_apps = nrow(catalog),
+      source = "live"
+    )
+  ), class = "cad_inventory")
+}
+
+target_catalog <- function(cfg, log) {
+  none <- list(names = character(0), titles = character(0), urls = character(0))
+  if (!isTRUE(cfg$has_target)) {
+    log_fetch(log, "Target catalog", "SKIPPED", NA_integer_,
+              "CONNECT_TARGET_SERVER / CONNECT_TARGET_API_KEY not set.")
+    return(none)
+  }
+  res <- try_section(log, "Target catalog", cfg$target_api_key, function() {
+    tc <- api_client(cfg$target_server, cfg$target_api_key, cfg$timeout_seconds, "target")
+    api_table(api_rows(tc$get_json("/v1/content")))
+  })
+  if (!res$ok || is.null(res$value) || !nrow(res$value)) return(none)
+  tn <- tolower(trimws(col_or(res$value, "name")))
+  tt <- tolower(trimws(col_or(res$value, "title")))
+  list(names = tn[has_text(tn)], titles = tt[has_text(tt)],
+       urls = stats::setNames(paste0(cfg$target_server, "/connect/#/apps/",
+                                     col_or(res$value, "guid")), tn))
+}
+
+log_unrecognised <- function(log, section, values) {
+  odd <- has_text(values) & !status_is_recognised(values)
+  if (!any(odd, na.rm = TRUE)) return(invisible(NULL))
+  log_fetch(log, section, "REVIEW", sum(odd, na.rm = TRUE),
+            sprintf("Unrecognised values reported as 'Not decided': %s",
+                    paste(unique(values[odd]), collapse = ", ")))
+  invisible(NULL)
+}

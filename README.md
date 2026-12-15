@@ -1,3 +1,164 @@
-# R-Shiny-App
+# Connect Analytics Dashboard
 
-Template for Building R Shiny App
+A read-only status board for a Posit Connect estate. It reads the whole content catalog with an administrator API key taken from an environment variable, and reports, for every application, **whether it has been migrated, is still to be migrated, or has not been decided yet** — alongside who owns it, what kind of content it is, and how much anybody has actually used it.
+
+It is the interactive counterpart to the one-shot inventory and contact scripts this project grew out of: the same read-only API discipline, continuously visible instead of exported once into a spreadsheet.
+
+## What it shows
+
+| Tab | What it answers |
+|---|---|
+| **Overview** | How far the migration has got, what the backlog looks like, which owners it sits with, and — once there are two snapshots — how progress is moving over time |
+| **Usage** | Activity over time for the applications in scope, how much recorded traffic rides on each status, which applications are busiest, and which are quiet *and* undecided |
+| **Applications** | Every application with its status, the source that decided it, a 12-week sparkline, and a full detail panel per row |
+| **Decisions** | Record or change a decision; see the whole decision register |
+| **Owners** | Per-owner rollup, ordered by the size of the undecided backlog |
+| **Diagnostics** | Connection details, snapshot state, every environment variable in force, and a per-call API fetch log |
+
+## Getting started
+
+```sh
+# 1. Point the dashboard at your server and give it an administrator key.
+cp .Renviron.example .Renviron
+#    ...then edit .Renviron
+
+# 2. Install the packages it needs.
+Rscript -e 'install.packages(c("shiny","bslib","htmltools","dplyr","reactable","httr","jsonlite","lubridate","openxlsx","pins"))'
+
+# 3. Run it.
+Rscript -e 'shiny::runApp(".", launch.browser = TRUE)'
+```
+
+`.Renviron` is already in `.gitignore`, so the API key never reaches the repository. The dashboard never writes the key to disk, never logs it, and redacts it from any error message it shows.
+
+`pins` is optional — without it the dashboard reads the platform live on every load and keeps decisions in a CSV.
+
+### Environment variables
+
+| Variable | Required | Default | What it does |
+|---|---|---|---|
+| `CONNECT_SERVER` | yes | — | Base URL of the Connect server: scheme and host only |
+| `CONNECT_API_KEY` | yes | — | **Administrator** API key. Used for GET requests only |
+| `CONNECT_SNAPSHOT_PIN` | no | — | Pin name for the estate snapshot. Turns on fast loading and the progress-over-time chart |
+| `CONNECT_PIN_BOARD_PATH` | no | — | Use a local folder board instead of pinning to the Connect server |
+| `CONNECT_SNAPSHOT_MAX_AGE_MINUTES` | no | `60` | How stale a snapshot may be before reading live. `0` always reads live |
+| `CONNECT_SNAPSHOT_WRITE` | no | `true` | Set `false` to read snapshots without writing them |
+| `CONNECT_SNAPSHOT_HISTORY` | no | `120` | How many history points to keep |
+| `CONNECT_REGISTER_PIN` | no | — | Keep the decision register in a pin instead of a CSV |
+| `CONNECT_REGISTER_PATH` | no | `data/migration_register.csv` | Where decisions are stored when no pin is set |
+| `CONNECT_TARGET_SERVER` | no | — | A second Connect server to check for already-migrated content |
+| `CONNECT_TARGET_API_KEY` | no | — | API key for that target server |
+| `CONNECT_MIGRATION_TAG_CATEGORY` | no | `Migration` | Tag category whose values carry migration status |
+| `CONNECT_USAGE_LOOKBACK_DAYS` | no | `90` | Usage window, in days (1–730) |
+| `CONNECT_TIMEOUT_SECONDS` | no | `60` | Per-request timeout |
+| `CONNECT_PAGE_SIZE` | no | `500` | Page size for paged endpoints |
+| `CONNECT_MAX_USAGE_PAGES` | no | `60` | Cap on usage pages per stream; a cap that was hit is reported in the fetch log |
+| `CONNECT_FETCH_USAGE` | no | `true` | Set `false` to skip usage entirely |
+| `CONNECT_ALLOW_REGISTER_EDIT` | no | `true` | Set `false` to make the dashboard strictly read-only |
+| `CONNECT_REQUIRE_ADMIN` | no | `true` | Set `false` to allow a non-administrator key and a partial view |
+
+The Diagnostics tab lists all of these with the values actually in force. The API key appears there only as a length and a four-character suffix, so two people can confirm they are using the same credential without it being on screen.
+
+## How a status is decided
+
+The API can describe what an application *is*. It cannot know what the team has decided to do with it. Status is therefore resolved from four sources, and the first one with an opinion wins:
+
+1. **Decision register** — a row in the register pin or CSV. A deliberate human decision, so it outranks everything else.
+2. **Platform tag** — a Connect tag under the `CONNECT_MIGRATION_TAG_CATEGORY` category, so decisions already recorded on the platform are honoured.
+3. **Target platform** — an application with the same name or title already exists on `CONNECT_TARGET_SERVER`.
+4. **Nothing yet** — reported as **Not decided**.
+
+Every row on the Applications tab names the source that decided it, so a status is always traceable back to where it came from.
+
+### The status vocabulary
+
+| Status | Meaning |
+|---|---|
+| **Migrated** | Running on the target platform; the source copy can be retired after sign-off |
+| **In progress** | Build, test or validation under way |
+| **To migrate** | Agreed to move, not yet started |
+| **On hold** | Blocked or deferred: a dependency, an owner or an approval is outstanding |
+| **Retire** | Agreed not to move: decommission, archive or replace instead |
+| **Not decided** | No decision recorded yet — the backlog the review has to clear |
+
+Tags and register entries are normalised onto this vocabulary, so `migrating`, `WIP`, `to-migrate`, `decommission` and `TBD` all land where you would expect. Anything unrecognised is reported as **Not decided** and listed in the fetch log rather than being silently dropped.
+
+**Migrated** and **Retire** both count as *settled* — the work is finished either way — which is what the headline progress figure measures.
+
+## Snapshots
+
+Point `CONNECT_SNAPSHOT_PIN` at a pin name and the dashboard writes everything it read there, giving you three things:
+
+- **Fast loading.** A viewer opening the dashboard gets the stored snapshot rather than waiting for a full read of the estate.
+- **History.** Each snapshot appends one small row to a companion `<name>-history` pin. That is what the *Migration progress over time* chart plots; without it, progress can only ever be shown as of today.
+- **A shared view.** Everyone looking at the dashboard sees the same figures, rather than each session reading the platform at a slightly different moment.
+
+Decisions are deliberately *not* taken from the snapshot: the register is re-read and statuses re-resolved on load, so a decision recorded a minute ago is never hidden behind an hour-old snapshot. "Refresh" in the navbar always reads the platform live and writes a new snapshot.
+
+## The decision register
+
+Either a pin (`CONNECT_REGISTER_PIN`) or a CSV (`CONNECT_REGISTER_PATH`, default `data/migration_register.csv`). See `data/migration_register.example.csv` for the shape:
+
+```csv
+content_guid,migration_status,decision_date,decided_by,target_url,notes,updated_utc
+```
+
+Saving on the Decisions tab writes it and re-resolves every status immediately, without calling the platform again. The CSV backend writes through a temp file and a rename, so an interrupted save cannot leave half a register behind.
+
+On a deployed application prefer the pin: a container's filesystem is not shared between processes and may be replaced without notice.
+
+The CSV is in `.gitignore` by default because it carries real application GUIDs and reviewer names. Delete that line if your team would rather keep the register under version control.
+
+## What it will not do
+
+- **GET only.** No deployment, no permission change, no deletion, nothing written back to the platform. Decisions go to the register; snapshots go to a pin.
+- **No secret values.** Environment-variable *values* set on content are never read.
+- **A failed call is never read as a zero.** When a usage query fails the activity columns say `Usage unavailable` instead of reporting `0`, and the fetch log records what failed. A genuine zero means *no recorded events* — not proof that nobody uses an application, and never on its own a reason to switch something off.
+- **Paging links are re-pinned.** A `next` link returned by the server is only followed if it points at the same host under `/__api__`, and it is always re-sent to the configured server, so the API key cannot be redirected elsewhere.
+
+## Layout
+
+```
+app.R                              entry point: theme, tabs, shared state
+
+R/00_utils.R                       formatting and small shared helpers
+R/01_config.R                      environment variables and validation
+R/02_api.R                         read-only API client, paging, fetch log
+R/03_status.R                      the status vocabulary and its colours
+R/04_pins.R                        pin board resolution, guarded read/write
+R/05_register.R                    the decision register (CSV or pin backend)
+R/06_usage.R                       usage collection, daily rollup, series
+R/07_inventory.R                   catalog, owners, tags, status resolution
+R/08_snapshot.R                    snapshot and history pins
+
+R/10_viz.R                         figures and bar marks
+R/11_charts.R                      line chart and sparkline SVG
+
+R/20_mod_filters.R                 the shared filter sidebar
+R/21_mod_overview.R                one Shiny module per tab
+R/22_mod_usage.R
+R/23_mod_applications.R
+R/24_mod_decisions.R
+R/25_mod_owners.R
+R/26_mod_diagnostics.R
+
+www/dashboard.css                  design tokens, light and dark
+www/charts.js                      the chart crosshair and tooltip layer
+```
+
+Each tab is a Shiny module taking one shared `state` object, so a tab can be added or removed without touching the others, and the filter sidebar applies to all of them through a single `apply_filters()`.
+
+## Notes on the charts
+
+Charts are built as HTML, CSS and hand-written SVG rather than through a plotting library, so the mark geometry, the gaps between fills, the direct labels and both colour modes are exact and theme-aware.
+
+- Every mark carries a hover and keyboard-focus tooltip and an accessible name.
+- The time-series chart has a crosshair: hover it, or focus it and use the arrow keys, and it reports every series' value for that period.
+- Every status travels with an icon and a label, so colour never carries meaning on its own.
+- Every chart has a table view behind it on the Applications or Owners tab.
+- The status palette was validated for colour-vision separation against both the light and the dark surface.
+- Sessions and visits share one y axis because they are both counts of events. Nothing in this dashboard is drawn against a second y axis.
+
+## Deploying to Connect
+
+The dashboard is an ordinary Shiny application and can be published to Connect itself. Set `CONNECT_SERVER` and `CONNECT_API_KEY` as environment variables on the deployed content rather than committing them, set `CONNECT_SNAPSHOT_PIN` and `CONNECT_REGISTER_PIN` so that state survives the container, and restrict the deployed application's viewers: the key is an administrator credential, so anyone who can open the dashboard can see the whole estate.

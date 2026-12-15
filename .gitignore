@@ -37,3 +37,7 @@ vignettes/*.pdf
 
 # R Environment Variables
 .Renviron
+
+# Local decision register: real application GUIDs and reviewer names.
+# Delete this line if your team wants the register under version control.
+data/migration_register.csv
