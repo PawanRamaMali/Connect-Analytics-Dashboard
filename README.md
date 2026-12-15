@@ -162,3 +162,13 @@ Charts are built as HTML, CSS and hand-written SVG rather than through a plottin
 ## Deploying to Connect
 
 The dashboard is an ordinary Shiny application and can be published to Connect itself. Set `CONNECT_SERVER` and `CONNECT_API_KEY` as environment variables on the deployed content rather than committing them, set `CONNECT_SNAPSHOT_PIN` and `CONNECT_REGISTER_PIN` so that state survives the container, and restrict the deployed application's viewers: the key is an administrator credential, so anyone who can open the dashboard can see the whole estate.
+
+`manifest.json` is checked in, so the app can be deployed straight from git. Regenerate it whenever the dependencies or the file list change:
+
+```sh
+Rscript -e 'rsconnect::writeManifest(appDir = ".", appPrimaryDoc = "app.R")'
+```
+
+It records the R version and every package the app resolves to, so regenerate it on a machine whose library matches what the server should install.
+
+Two `.rscignore` files keep secrets and local state out of the bundle: the one in the project root excludes `.Renviron` and friends, and the one in `data/` excludes the live `migration_register.csv`. The second matters — `.rscignore` only matches names within its own directory, and without it a developer's local register would be bundled and would overwrite the server's on every deploy.
