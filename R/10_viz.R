@@ -378,3 +378,44 @@ cad_banner <- function(title, ..., tone = c("info", "warn", "stop")) {
     ...
   )
 }
+
+# --- completeness -----------------------------------------------------------
+
+# A short list is the one failure mode that looks exactly like good news, so
+# it gets a banner rather than a line in a log nobody opens.
+completeness_warnings <- function(inv, cfg) {
+  if (is.null(inv)) return(character(0))
+  m <- inv$meta
+  w <- character(0)
+  if (!isTRUE(m$catalog_complete)) {
+    w <- c(w, sprintf(paste("The content list was cut short at %s applications: the page cap",
+                            "was reached. Raise CONNECT_CATALOG_MAX_PAGES and refresh."),
+                      fmt_int(m$n_apps)))
+  }
+  if (isTRUE(m$usage_truncated)) {
+    w <- c(w, paste("Usage was cut short before the whole window had been read, so activity",
+                    "figures are lower than the truth. Raise CONNECT_MAX_USAGE_PAGES or",
+                    "CONNECT_FETCH_DEADLINE_SECONDS, or shorten CONNECT_USAGE_LOOKBACK_DAYS,",
+                    "then refresh."))
+  }
+  if (!isTRUE(m$usage_ok) && isTRUE(cfg$fetch_usage)) {
+    w <- c(w, paste("Usage could not be read at all. Every activity figure reads",
+                    "'Usage unavailable' rather than zero; the fetch log says which call failed."))
+  }
+  if (isTRUE(m$target_checked) && !isTRUE(m$target_complete)) {
+    w <- c(w, paste("The target server's content list was incomplete, so some already-migrated",
+                    "applications may still be reported as undecided."))
+  }
+  w
+}
+
+cad_completeness_banner <- function(inv, cfg) {
+  w <- completeness_warnings(inv, cfg)
+  if (!length(w)) return(NULL)
+  cad_banner(
+    if (length(w) == 1L) "This view is incomplete" else "This view is incomplete",
+    htmltools::tags$ul(lapply(w, htmltools::tags$li)),
+    htmltools::p(class = "cad-meta",
+                 "Counts below are of what was read, not of what exists. The Diagnostics tab has the per-call detail."),
+    tone = "warn")
+}

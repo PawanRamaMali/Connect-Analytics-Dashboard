@@ -33,6 +33,7 @@ mod_overview_server <- function(id, state) {
 
       htmltools::tagList(
         state$notice_ui(),
+        cad_completeness_banner(inv, cfg),
 
         cad_grid(
           min = "340px",

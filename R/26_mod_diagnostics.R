@@ -98,11 +98,27 @@ mod_diagnostics_server <- function(id, state) {
 }
 
 connection_detail <- function(cfg, inv) {
+  caps <- inv$meta$capabilities %||% list()
+  streams <- inv$meta$usage_streams %||% character(0)
   cad_detail_list(list(
     "Server" = inv$meta$server,
     "Platform version" = cad_na(inv$meta$server_version, "not reported"),
     "Signed in as" = sprintf("%s (%s)", inv$meta$signed_in_as, inv$meta$signed_in_role),
-    "Applications read" = fmt_int(inv$meta$n_apps),
+    "Applications read" = sprintf("%s%s", fmt_int(inv$meta$n_apps),
+                                  if (isTRUE(inv$meta$catalog_complete)) "" else " (cut short)"),
+    "Content list paging" = if (isTRUE(inv$meta$catalog_paged)) {
+      "This server paginates the content list, and every page was followed."
+    } else {
+      "This server returns the whole content list in one response, confirmed by asking for a second page."
+    },
+    "Usage endpoints" = if (!length(streams)) "none read" else {
+      paste(unname(USAGE_STREAM_LABELS[streams]), collapse = " + ")
+    },
+    "Unified content hits" = if (isTRUE(caps$content_hits)) {
+      "Supported (2025.04 or newer), so one stream covers all content."
+    } else {
+      "Not on this version (added in 2025.04), so sessions and visits are read separately."
+    },
     "Data source" = if (identical(inv$meta$source, "snapshot")) "A stored snapshot" else "Read live from the platform",
     "Read at (UTC)" = sprintf("%s (%s)", iso_utc(inv$meta$fetched_at), fmt_ago(inv$meta$fetched_at)),
     "Usage window" = sprintf("%s to %s (%s days)", iso_utc(inv$meta$window_start),
@@ -111,7 +127,12 @@ connection_detail <- function(cfg, inv) {
       if (isTRUE(inv$meta$usage_truncated)) "Yes, but the page cap was reached" else "Yes"
     } else "No - the activity columns read 'Usage unavailable'",
     "Days of usage detail" = fmt_int(nrow(inv$usage_daily)),
-    "Target platform" = if (isTRUE(inv$meta$target_checked)) inv$meta$target_server else "Not configured",
+    "Target platform" = if (!isTRUE(inv$meta$target_checked)) "Not configured" else {
+      sprintf("%s (%s) - %s applications read%s", inv$meta$target_server,
+              cad_na(inv$meta$target_version, "version not reported"),
+              fmt_int(inv$meta$target_n %||% 0L),
+              if (isTRUE(inv$meta$target_complete)) "" else ", cut short")
+    },
     "Decision register" = inv$meta$register_source %||% "not recorded",
     "Migration tag values" = if (nrow(inv$tag_values)) {
       paste(inv$tag_values$name, collapse = ", ")

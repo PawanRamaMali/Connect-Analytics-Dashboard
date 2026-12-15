@@ -135,23 +135,37 @@ fetch_inventory <- function(cfg, progress = NULL) {
                  me$username, me$user_role), call. = FALSE)
   }
   server_version <- api_server_version(client)
+  caps <- connect_capabilities(server_version)
+  log_fetch(log, "Server version", "OK", NA_integer_,
+            sprintf("%s. Unified content hits: %s. include=owner,tags: %s.",
+                    server_version %||% "not reported",
+                    if (isTRUE(caps$content_hits)) "yes" else "no",
+                    if (isTRUE(caps$content_include)) "yes" else "no"))
+  deadline <- Sys.time() + cfg$fetch_deadline
 
   step("Reading the content catalog", 0.12)
-  # include=tags,owner collapses what would otherwise be two calls per app.
-  items <- NULL
-  for (inc in list(list(include = "tags,owner"), list(include = "tags"), list())) {
-    attempt <- try_section(log, sprintf("Catalog (include=%s)", inc$include %||% "none"),
+  # include=owner,tags collapses what would otherwise be two calls per app,
+  # but it only exists from 2024.06, and an older server may reject it. Fall
+  # back rather than returning a short list.
+  includes <- if (isTRUE(caps$content_include)) c("tags,owner", "tags", "") else ""
+  catalog_read <- NULL
+  for (inc in includes) {
+    attempt <- try_section(log, sprintf("Catalog (include=%s)",
+                                        if (nzchar(inc)) inc else "none"),
                            cfg$api_key,
-                           function() api_rows(client$get_json("/v1/content", inc)))
-    if (attempt$ok && length(attempt$value)) {
-      items <- attempt$value
+                           function() api_collect_content(client, inc, cfg$page_size,
+                                                          cfg$catalog_max_pages, log,
+                                                          cfg$api_key))
+    if (attempt$ok && length(attempt$value$items)) {
+      catalog_read <- attempt$value
       break
     }
   }
-  if (is.null(items) || !length(items)) {
+  if (is.null(catalog_read) || !length(catalog_read$items)) {
     stop(paste("The content catalog came back empty. Check that the API key is an",
                "administrator key for this server."), call. = FALSE)
   }
+  items <- catalog_read$items
 
   catalog <- api_table(items)
   if (!"guid" %in% names(catalog)) stop("The catalog response contained no GUIDs.", call. = FALSE)
@@ -208,13 +222,15 @@ fetch_inventory <- function(cfg, progress = NULL) {
   }, character(1), USE.NAMES = FALSE)
 
   step("Reading recorded usage", 0.45)
-  usage <- usage_collect(client, cfg, guids, log, window)
+  usage <- usage_collect(client, cfg, guids, log, window, caps, deadline)
   totals <- usage$totals[match(guids, usage$totals$content_guid), , drop = FALSE]
   for (nm in setdiff(names(totals), "content_guid")) catalog[[nm]] <- totals[[nm]]
-  catalog$total_events <- as_num0(catalog$session_events) + as_num0(catalog$visit_events)
+  catalog$total_events <- sum_columns(catalog, paste0(USAGE_STREAMS, "_events"))
   if (!isTRUE(usage$ok)) catalog$total_events <- NA_real_
 
-  last_use <- pmax(parse_time(catalog$session_last), parse_time(catalog$visit_last), na.rm = TRUE)
+  last_cols <- paste0(USAGE_STREAMS, "_last")
+  last_use <- do.call(pmax, c(lapply(last_cols, function(k) parse_time(catalog[[k]])),
+                              list(na.rm = TRUE)))
   catalog$last_activity <- ifelse(is.na(last_use), NA_character_, iso_utc(last_use))
   catalog$days_since_activity <- as.numeric(floor(difftime(now, last_use, units = "days")))
 
@@ -282,7 +298,14 @@ fetch_inventory <- function(cfg, progress = NULL) {
       lookback_days = cfg$lookback_days,
       usage_ok = usage$ok,
       usage_truncated = usage$truncated,
+      usage_streams = usage$streams,
+      capabilities = caps,
+      catalog_paged = isTRUE(catalog_read$paged),
+      catalog_complete = isTRUE(catalog_read$complete),
       target_checked = isTRUE(cfg$has_target),
+      target_complete = isTRUE(target$complete),
+      target_n = target$n %||% 0L,
+      target_version = target$version %||% NA_character_,
       register_source = store$describe,
       n_apps = nrow(catalog),
       source = "live"
@@ -290,8 +313,12 @@ fetch_inventory <- function(cfg, progress = NULL) {
   ), class = "cad_inventory")
 }
 
+# The target is usually a different Connect version from the source, so it
+# gets the same adaptive paging rather than a single unguarded request: a
+# truncated target list would quietly report migrated content as missing.
 target_catalog <- function(cfg, log) {
-  none <- list(names = character(0), titles = character(0), urls = character(0))
+  none <- list(names = character(0), titles = character(0), urls = character(0),
+               complete = FALSE, n = 0L, version = NA_character_)
   if (!isTRUE(cfg$has_target)) {
     log_fetch(log, "Target catalog", "SKIPPED", NA_integer_,
               "CONNECT_TARGET_SERVER / CONNECT_TARGET_API_KEY not set.")
@@ -299,14 +326,21 @@ target_catalog <- function(cfg, log) {
   }
   res <- try_section(log, "Target catalog", cfg$target_api_key, function() {
     tc <- api_client(cfg$target_server, cfg$target_api_key, cfg$timeout_seconds, "target")
-    api_table(api_rows(tc$get_json("/v1/content")))
+    version <- api_server_version(tc)
+    log_fetch(log, "Target version", "OK", NA_integer_, version %||% "not reported")
+    read <- api_collect_content(tc, "", cfg$page_size, cfg$catalog_max_pages, log,
+                                cfg$target_api_key)
+    list(table = api_table(read$items), complete = read$complete, version = version)
   })
-  if (!res$ok || is.null(res$value) || !nrow(res$value)) return(none)
-  tn <- tolower(trimws(col_or(res$value, "name")))
-  tt <- tolower(trimws(col_or(res$value, "title")))
+  if (!res$ok || is.null(res$value) || !nrow(res$value$table)) return(none)
+  d <- res$value$table
+  tn <- tolower(trimws(col_or(d, "name")))
+  tt <- tolower(trimws(col_or(d, "title")))
   list(names = tn[has_text(tn)], titles = tt[has_text(tt)],
        urls = stats::setNames(paste0(cfg$target_server, "/connect/#/apps/",
-                                     col_or(res$value, "guid")), tn))
+                                     col_or(d, "guid")), tn),
+       complete = isTRUE(res$value$complete), n = nrow(d),
+       version = res$value$version)
 }
 
 log_unrecognised <- function(log, section, values) {

@@ -90,3 +90,13 @@ count_levels <- function(x, levels) {
   tb <- table(factor(as.character(x), levels = levels))
   stats::setNames(as.integer(tb), levels)
 }
+
+# Row-wise sum of named columns, treating missing columns and NA as zero.
+# Written out rather than using rowSums() because a single-row frame would
+# collapse to a vector and rowSums() would then fail.
+sum_columns <- function(d, cols) {
+  n <- nrow(d)
+  total <- rep(0, n)
+  for (k in cols) if (k %in% names(d)) total <- total + as_num0(d[[k]])
+  total
+}

@@ -103,7 +103,8 @@ api_table <- function(x) {
 # --- paging ----------------------------------------------------------------
 
 # Cursor-paged endpoints (usage instrumentation) expose paging$`next`.
-api_paged_cursor <- function(client, endpoint, query = list(), max_pages = 60L) {
+api_paged_cursor <- function(client, endpoint, query = list(), max_pages = 60L,
+                             deadline = NULL) {
   pieces <- list()
   seen <- character(0)
   truncated <- FALSE
@@ -119,7 +120,9 @@ api_paged_cursor <- function(client, endpoint, query = list(), max_pages = 60L) 
     nxt <- page$paging[["next"]]
     if (is.null(nxt) || !nzchar(nxt)) break
     if (nxt %in% seen) stop("Repeated pagination cursor; aborting to avoid a loop", call. = FALSE)
-    if (i >= max_pages) {
+    # Two separate brakes: a page count, and a wall-clock budget so that a
+    # very large estate cannot leave somebody staring at a blank dashboard.
+    if (i >= max_pages || (!is.null(deadline) && Sys.time() > deadline)) {
       truncated <- TRUE
       break
     }
@@ -204,4 +207,142 @@ try_section <- function(log, section, key, fn) {
               substr(api_redact(conditionMessage(e), key), 1L, 300L))
     list(ok = FALSE, value = NULL)
   })
+}
+
+# --- server version and capabilities ---------------------------------------
+
+# Connect versions read "YYYY.MM.P", sometimes with a build suffix. Compare
+# them numerically rather than as strings, so "2024.11.0" < "2026.11.1".
+version_parts <- function(v) {
+  v <- trimws(as.character(v %||% ""))
+  if (!nzchar(v)) return(integer(0))
+  v <- sub("[^0-9.].*$", "", v)
+  parts <- suppressWarnings(as.integer(strsplit(v, ".", fixed = TRUE)[[1]]))
+  parts[!is.na(parts)]
+}
+
+version_at_least <- function(have, want) {
+  a <- version_parts(have)
+  b <- version_parts(want)
+  if (!length(a) || !length(b)) return(NA)
+  n <- max(length(a), length(b))
+  a <- c(a, rep(0L, n - length(a)))
+  b <- c(b, rep(0L, n - length(b)))
+  for (i in seq_len(n)) {
+    if (a[i] > b[i]) return(TRUE)
+    if (a[i] < b[i]) return(FALSE)
+  }
+  TRUE
+}
+
+# What this server can do. An unknown version is treated as "not supported"
+# for anything optional, and the probe-based paths below find out for real.
+connect_capabilities <- function(version) {
+  at_least <- function(v) isTRUE(version_at_least(version, v))
+  list(
+    version = version %||% NA_character_,
+    # Unified usage endpoint; before this, sessions and visits are separate.
+    content_hits = at_least("2025.04.0"),
+    # include=owner,tags on the content list.
+    content_include = at_least("2024.06.0"),
+    # The hit record carries the content's app mode.
+    hits_app_mode = at_least("2026.10.0")
+  )
+}
+
+# --- content catalog -------------------------------------------------------
+
+# Whether a server paginates GET /v1/content is not something to assume: it
+# has changed between releases and is not stated for every version. So ask,
+# then check the answer. A wrapped {results,...} response means it paginates;
+# a bare array might be everything, or might be a silently truncated first
+# page, and the only way to tell is to ask for a second page and see whether
+# anything new comes back.
+api_collect_content <- function(client, include = NULL, page_size = 500L,
+                                max_pages = 500L, log = NULL, key = NULL) {
+  base_query <- if (has_text(include)) list(include = include) else list()
+  note <- function(status, n, detail) {
+    if (!is.null(log)) log_fetch(log, "Catalog paging", status, n, detail)
+  }
+
+  first <- client$get_json("/v1/content", base_query)
+  if (is.null(first)) return(list(items = list(), paged = FALSE, complete = TRUE))
+
+  guid_of <- function(x) tolower(trimws(api_cell(x$guid)))
+
+  # Case 1: the server returned a paging envelope, so it paginates.
+  if (is.list(first) && !is.null(names(first)) && "results" %in% names(first)) {
+    items <- list()
+    seen <- character(0)
+    page <- 1L
+    repeat {
+      res <- if (page == 1L) first else {
+        client$get_json("/v1/content", c(base_query,
+                                         list(page_number = page, page_size = page_size)))
+      }
+      rows <- api_rows(res)
+      if (!length(rows)) break
+      ids <- vapply(rows, guid_of, character(1), USE.NAMES = FALSE)
+      fresh <- !ids %in% seen
+      if (!any(fresh)) break
+      items <- c(items, rows[fresh])
+      seen <- c(seen, ids[fresh])
+      total <- suppressWarnings(as.integer(res$total %||% NA))
+      if (!is.na(total) && length(seen) >= total) break
+      # Deliberately no "fewer rows than I asked for, so that was the last
+      # page" shortcut: servers cap page_size to their own maximum, so every
+      # page comes back short and that test would stop after page one. Stop
+      # on an empty page, on a page with nothing new, or on the reported
+      # total - all three of which are true regardless of the server's cap.
+      page <- page + 1L
+      if (page > max_pages) {
+        note("TRUNCATED", length(items),
+             sprintf("Stopped after %d pages of the content list.", max_pages))
+        return(list(items = items, paged = TRUE, complete = FALSE))
+      }
+    }
+    note("OK", length(items), sprintf("Server paginates the content list; read %d pages.", page))
+    return(list(items = items, paged = TRUE, complete = TRUE))
+  }
+
+  # Case 2: a bare array. Probe for a second page before trusting it.
+  items <- if (is.list(first) && is.null(names(first))) first else list(first)
+  seen <- vapply(items, guid_of, character(1), USE.NAMES = FALSE)
+
+  probe <- tryCatch(
+    api_rows(client$get_json("/v1/content",
+                             c(base_query, list(page_number = 2L, page_size = page_size)))),
+    error = function(e) NULL)
+  probe_ids <- if (length(probe)) vapply(probe, guid_of, character(1), USE.NAMES = FALSE) else character(0)
+  if (!length(probe_ids) || !any(!probe_ids %in% seen)) {
+    note("OK", length(items),
+         "Server returns the whole content list in one response; a second page added nothing.")
+    return(list(items = items, paged = FALSE, complete = TRUE))
+  }
+
+  # The probe found content the first response did not have, so the bare call
+  # was a truncated first page after all. Keep going from page two.
+  items <- c(items, probe[!probe_ids %in% seen])
+  seen <- c(seen, probe_ids[!probe_ids %in% seen])
+  page <- 3L
+  repeat {
+    rows <- api_rows(client$get_json("/v1/content",
+                                     c(base_query,
+                                       list(page_number = page, page_size = page_size))))
+    if (!length(rows)) break
+    ids <- vapply(rows, guid_of, character(1), USE.NAMES = FALSE)
+    fresh <- !ids %in% seen
+    if (!any(fresh)) break
+    items <- c(items, rows[fresh])
+    seen <- c(seen, ids[fresh])
+    page <- page + 1L
+    if (page > max_pages) {
+      note("TRUNCATED", length(items),
+           sprintf("Stopped after %d pages of the content list.", max_pages))
+      return(list(items = items, paged = TRUE, complete = FALSE))
+    }
+  }
+  note("OK", length(items),
+       sprintf("Bare content list was a first page only; paged to %d pages.", page - 1L))
+  list(items = items, paged = TRUE, complete = TRUE)
 }

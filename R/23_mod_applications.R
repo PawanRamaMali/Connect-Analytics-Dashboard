@@ -104,7 +104,7 @@ mod_applications_server <- function(id, state) {
                 "decision_date", "decided_by", "decision_notes", "owner_username",
                 "owner_email", "owner_name", "app_class", "app_mode", "access_scope",
                 "published", "last_deployed", "days_since_deploy", "activity",
-                "session_events", "session_users", "visit_events", "visit_users",
+                paste0(rep(USAGE_STREAMS, each = 3), c("_events", "_users", "_last")),
                 "identified_users", "total_events", "last_activity", "days_since_activity",
                 "found_on_target", "all_tags", "tag_status_raw", "recorded_target_url",
                 "app_url")
@@ -146,8 +146,19 @@ app_detail <- function(row, mode, target_checked, usage_ok, spark) {
     "Last deployed" = if (is.na(row$days_since_deploy)) "Never deployed" else {
       sprintf("%s (%s)", cad_na(row$last_deployed), fmt_days_ago(row$days_since_deploy))
     },
-    "Recorded sessions" = if (usage_ok) fmt_int(row$session_events) else "Usage unavailable",
-    "Recorded visits" = if (usage_ok) fmt_int(row$visit_events) else "Usage unavailable",
+    # Only the streams this server actually reports; naming the others would
+    # invent a distinction the platform does not make at this version.
+    "Recorded events" = if (!usage_ok) "Usage unavailable" else {
+      present <- USAGE_STREAMS[vapply(USAGE_STREAMS, function(s) {
+        k <- paste0(s, "_events")
+        k %in% names(row) && as_num0(row[[k]]) > 0
+      }, logical(1))]
+      if (!length(present)) "none recorded in the window" else {
+        paste(vapply(present, function(s) sprintf("%s %s", fmt_int(row[[paste0(s, "_events")]]),
+                                                  tolower(USAGE_STREAM_LABELS[[s]])),
+                     character(1)), collapse = ", ")
+      }
+    },
     "Identified users" = if (usage_ok) fmt_int(row$identified_users) else "Usage unavailable",
     "Last recorded use" = cad_na(row$last_activity, "No recorded use in the window"),
     "Weekly trend" = if (usage_ok && !is.null(spark)) {

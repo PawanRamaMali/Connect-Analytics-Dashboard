@@ -47,8 +47,16 @@ mod_usage_server <- function(id, state) {
       if (!nrow(d)) return(no_matches_banner())
 
       total_events <- sum(as_num0(d$total_events))
-      sessions <- sum(as_num0(d$session_events))
-      visits <- sum(as_num0(d$visit_events))
+      # Which streams this server reports is a property of its version, so
+      # describe what came back rather than naming streams that cannot exist.
+      streams <- intersect(USAGE_STREAMS, inv$meta$usage_streams %||% USAGE_STREAMS)
+      per_stream <- vapply(streams, function(s) sum(as_num0(d[[paste0(s, "_events")]])),
+                           numeric(1))
+      per_stream <- per_stream[per_stream > 0]
+      stream_text <- if (length(per_stream)) {
+        paste(sprintf("%s %s", fmt_compact(per_stream),
+                      tolower(USAGE_STREAM_LABELS[names(per_stream)])), collapse = " and ")
+      } else "no recorded events"
       quiet <- sum(d$activity %in% c("No recorded use", "Dormant"))
       quiet_undecided <- sum(d$activity %in% c("No recorded use", "Dormant") &
                              d$migration_status == "Not decided")
@@ -58,6 +66,7 @@ mod_usage_server <- function(id, state) {
 
       htmltools::tagList(
         state$notice_ui(),
+        cad_completeness_banner(inv, cfg),
 
         cad_section(
           "Recorded activity over time",
@@ -67,11 +76,8 @@ mod_usage_server <- function(id, state) {
             ns("bucket"), NULL, inline = TRUE,
             choices = c("Automatic" = "auto", "By day" = "day", "By week" = "week"),
             selected = input$bucket %||% "auto"),
-          usage_timeline(series(), bucket(), mode),
-          cad_note(paste(
-            "The two streams measure different things and overlap for some content:",
-            "an interactive session is somebody using a Shiny or Streamlit application,",
-            "a content visit is somebody opening a report, a document or an API."))
+          usage_timeline(series(), bucket(), mode, streams),
+          cad_note(stream_explainer(streams))
         ),
 
         cad_grid(
@@ -85,9 +91,7 @@ mod_usage_server <- function(id, state) {
             "How concentrated it is",
             "Usage is almost never evenly spread. The busiest few applications usually deserve the careful migration; the long tail usually deserves a conversation about retirement.",
             cad_tiles(
-              cad_stat_tile("Recorded events", fmt_compact(total_events),
-                            sprintf("%s sessions and %s visits", fmt_compact(sessions),
-                                    fmt_compact(visits))),
+              cad_stat_tile("Recorded events", fmt_compact(total_events), stream_text),
               cad_stat_tile("Quiet or dormant", fmt_int(quiet),
                             sprintf("%s of them undecided", fmt_int(quiet_undecided)),
                             swatch = status_colour("Not decided", mode),
@@ -131,9 +135,10 @@ mod_usage_server <- function(id, state) {
       content = function(file) {
         d <- state$filtered()
         cols <- intersect(c("guid", "display_name", "owner_label", "migration_status",
-                            "app_class", "activity", "session_events", "session_users",
-                            "visit_events", "visit_users", "identified_users",
-                            "total_events", "last_activity", "days_since_activity"),
+                            "app_class", "activity",
+                            paste0(rep(USAGE_STREAMS, each = 2), c("_events", "_users")),
+                            "identified_users", "total_events", "last_activity",
+                            "days_since_activity"),
                           names(d))
         out <- d[order(-as_num0(d$total_events)), cols, drop = FALSE]
         utils::write.csv(out, file, row.names = FALSE, na = "")
@@ -158,20 +163,28 @@ usage_unavailable_banner <- function(cfg) {
     tone = "warn")
 }
 
-usage_timeline <- function(s, bucket, mode) {
+# Series slots follow the fixed categorical order, so a stream keeps its
+# colour whichever server reported it.
+USAGE_STREAM_COLOURS <- list(
+  sessions = c(light = "#2a78d6", dark = "#3987e5"),
+  visits   = c(light = "#eb6834", dark = "#d95926"),
+  hits     = c(light = "#2a78d6", dark = "#3987e5")
+)
+
+usage_timeline <- function(s, bucket, mode, streams = USAGE_STREAMS) {
   if (is.null(s) || !nrow(s)) return(cad_empty("No recorded activity in this window."))
-  if (sum(s$sessions, s$visits) == 0) {
+  streams <- intersect(streams, USAGE_STREAMS)
+  streams <- streams[vapply(streams, function(k) sum(as_num0(s[[k]])) > 0, logical(1))]
+  if (!length(streams)) {
     return(cad_empty("No events were recorded for the applications currently in scope."))
   }
-  cad_line_chart(
-    series = list(
-      list(name = "Interactive sessions", values = s$sessions, colour = accent_hue(mode)),
-      list(name = "Content visits", values = s$visits,
-           colour = if (identical(mode, "dark")) "#d95926" else "#eb6834")
-    ),
-    x_labels = chart_date_labels(s$bucket_start, bucket),
-    mode = mode,
-    y_title = sprintf("Recorded events per %s.", bucket))
+  series <- lapply(streams, function(k) list(
+    name = unname(USAGE_STREAM_LABELS[k]),
+    values = s[[k]],
+    colour = unname(USAGE_STREAM_COLOURS[[k]][[if (identical(mode, "dark")) "dark" else "light"]])
+  ))
+  cad_line_chart(series = series, x_labels = chart_date_labels(s$bucket_start, bucket),
+                 mode = mode, y_title = sprintf("Recorded events per %s.", bucket))
 }
 
 usage_by_status <- function(d, mode, total_events) {
@@ -252,4 +265,25 @@ usage_by_class <- function(d, mode) {
   agg <- agg[agg$value > 0, , drop = FALSE]
   if (!nrow(agg)) return(cad_empty("No recorded events to attribute."))
   cad_ranked_bars(agg, unit = "recorded event", mode = mode, value_fmt = fmt_compact)
+}
+
+# What the streams on this server actually mean. The visits endpoint excludes
+# Shiny, so on an older server the two streams are disjoint and adding them is
+# correct - which is the opposite of what you would assume from the names.
+stream_explainer <- function(streams) {
+  if (all(c("sessions", "visits") %in% streams)) {
+    paste("This server reports usage as two separate streams. An interactive session is",
+          "somebody using a Shiny or Streamlit application; a content visit is somebody",
+          "opening a report, a document or an API. The visits stream excludes Shiny, so",
+          "the two do not double-count and the totals here are their sum.")
+  } else if ("hits" %in% streams) {
+    paste("This server reports usage as a single unified content hits stream, which",
+          "covers interactive applications and everything else together.")
+  } else if ("sessions" %in% streams) {
+    "Only interactive session data was returned, so non-interactive content shows no activity."
+  } else if ("visits" %in% streams) {
+    "Only content visit data was returned. That stream excludes Shiny, so interactive applications show no activity."
+  } else {
+    "No usage stream returned any events for the applications in scope."
+  }
 }

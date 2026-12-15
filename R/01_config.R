@@ -49,7 +49,11 @@ app_config <- function() {
     lookback_days       = env_int("CONNECT_USAGE_LOOKBACK_DAYS", 90L),
     timeout_seconds     = env_int("CONNECT_TIMEOUT_SECONDS", 60L),
     page_size           = env_int("CONNECT_PAGE_SIZE", 500L),
-    max_usage_pages     = env_int("CONNECT_MAX_USAGE_PAGES", 60L),
+    # 60 pages of 500 was a quiet truncation on any busy estate: a page cap
+    # should be a safety net, not the thing that decides what you see.
+    max_usage_pages     = env_int("CONNECT_MAX_USAGE_PAGES", 4000L),
+    fetch_deadline      = env_int("CONNECT_FETCH_DEADLINE_SECONDS", 900L),
+    catalog_max_pages   = env_int("CONNECT_CATALOG_MAX_PAGES", 500L),
     fetch_usage         = env_lgl("CONNECT_FETCH_USAGE", TRUE),
     allow_register_edit = env_lgl("CONNECT_ALLOW_REGISTER_EDIT", TRUE),
     require_admin       = env_lgl("CONNECT_REQUIRE_ADMIN", TRUE)
@@ -120,6 +124,8 @@ config_display <- function(cfg) {
     c("CONNECT_TIMEOUT_SECONDS", as.character(cfg$timeout_seconds)),
     c("CONNECT_PAGE_SIZE", as.character(cfg$page_size)),
     c("CONNECT_MAX_USAGE_PAGES", as.character(cfg$max_usage_pages)),
+    c("CONNECT_CATALOG_MAX_PAGES", as.character(cfg$catalog_max_pages)),
+    c("CONNECT_FETCH_DEADLINE_SECONDS", as.character(cfg$fetch_deadline)),
     c("CONNECT_FETCH_USAGE", as.character(cfg$fetch_usage)),
     c("CONNECT_ALLOW_REGISTER_EDIT", as.character(cfg$allow_register_edit)),
     c("CONNECT_REQUIRE_ADMIN", as.character(cfg$require_admin))

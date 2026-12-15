@@ -67,11 +67,18 @@ CONNECT_API_KEY=replace-with-an-administrator-api-key
 # Per-request timeout, in seconds.
 # CONNECT_TIMEOUT_SECONDS=60
 
-# Page size for paged endpoints, and the cap on usage pages per stream. Raise
-# the page cap for a very large estate or a long lookback window; a cap that
-# was hit is reported in the fetch log rather than passed off as the full data.
+# Page size requested for paged endpoints. Servers cap this to their own
+# maximum, which is fine: paging follows the server's effective size.
 # CONNECT_PAGE_SIZE=500
-# CONNECT_MAX_USAGE_PAGES=60
+
+# Safety caps, not the thing that should decide what you see. A cap that was
+# actually hit raises a banner in the dashboard, not just a line in the log.
+# CONNECT_MAX_USAGE_PAGES=4000
+# CONNECT_CATALOG_MAX_PAGES=500
+
+# Wall-clock budget for one full read, so a very large estate cannot leave
+# somebody staring at a blank dashboard indefinitely.
+# CONNECT_FETCH_DEADLINE_SECONDS=900
 
 # Set to false to skip the usage endpoints entirely. The activity columns then
 # read "Usage unavailable" rather than reporting a misleading zero.

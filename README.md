@@ -51,13 +51,35 @@ Rscript -e 'shiny::runApp(".", launch.browser = TRUE)'
 | `CONNECT_MIGRATION_TAG_CATEGORY` | no | `Migration` | Tag category whose values carry migration status |
 | `CONNECT_USAGE_LOOKBACK_DAYS` | no | `90` | Usage window, in days (1–730) |
 | `CONNECT_TIMEOUT_SECONDS` | no | `60` | Per-request timeout |
-| `CONNECT_PAGE_SIZE` | no | `500` | Page size for paged endpoints |
-| `CONNECT_MAX_USAGE_PAGES` | no | `60` | Cap on usage pages per stream; a cap that was hit is reported in the fetch log |
+| `CONNECT_PAGE_SIZE` | no | `500` | Page size requested for paged endpoints; servers may cap it lower |
+| `CONNECT_MAX_USAGE_PAGES` | no | `4000` | Safety cap on usage pages per stream |
+| `CONNECT_CATALOG_MAX_PAGES` | no | `500` | Safety cap on content-list pages |
+| `CONNECT_FETCH_DEADLINE_SECONDS` | no | `900` | Wall-clock budget for a full read |
 | `CONNECT_FETCH_USAGE` | no | `true` | Set `false` to skip usage entirely |
 | `CONNECT_ALLOW_REGISTER_EDIT` | no | `true` | Set `false` to make the dashboard strictly read-only |
 | `CONNECT_REQUIRE_ADMIN` | no | `true` | Set `false` to allow a non-administrator key and a partial view |
 
 The Diagnostics tab lists all of these with the values actually in force. The API key appears there only as a length and a four-character suffix, so two people can confirm they are using the same credential without it being on screen.
+
+## Server versions
+
+Connect's API has changed across releases, and a migration usually means pointing this at two servers several versions apart. The dashboard reads `/v1/server_settings` first and adapts, rather than assuming one shape:
+
+| Behaviour | Before 2025.04 | 2025.04 and later |
+|---|---|---|
+| Usage | two streams: `/v1/instrumentation/shiny/usage` and `/v1/instrumentation/content/visits` | one unified stream: `/v1/instrumentation/content/hits` |
+| `include=owner,tags` on the content list | from 2024.06 | yes |
+
+The reported version is treated as a hint, not a contract. If the preferred usage endpoint fails — a version that reports support but does not serve it, an endpoint disabled by an administrator — the dashboard falls back to the other set and says so on the Diagnostics tab.
+
+Two details worth knowing, because both are easy to get wrong:
+
+- **The visits stream excludes Shiny.** On an older server the two streams are disjoint, so adding them is correct and does not double-count. The Usage tab says which streams this server reported rather than naming ones it cannot have.
+- **Whether `/v1/content` paginates is not assumed.** It differs between releases and is not stated for every version, so the dashboard asks for a second page and checks whether anything new comes back. A server that returns the whole list in one response is confirmed as such; a server that paginates is followed to the end, including one that paginates while still returning a bare array that looks like a complete list.
+
+### When a view is incomplete
+
+A short list is the one failure that looks exactly like good news, so it is never left in a log. If the content list or the usage window was cut short, a banner appears at the top of the Overview and Usage tabs naming the setting to raise. Counts are always of what was read, and a failed call is reported as unknown rather than as zero.
 
 ## How a status is decided
 
