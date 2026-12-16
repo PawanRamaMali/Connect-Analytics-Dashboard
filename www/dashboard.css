@@ -935,3 +935,44 @@ body {
   .cad-report-bar { flex-direction: column; align-items: stretch; }
   .cad-report-actions .btn { flex: 1 1 auto; }
 }
+
+/* --- per-phase tabs ----------------------------------------------------- */
+
+.cad-card .nav-tabs {
+  border-bottom: 1px solid var(--gridline);
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.cad-card .nav-tabs .nav-link {
+  color: var(--text-secondary);
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 8px 14px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background: transparent;
+}
+
+.cad-card .nav-tabs .nav-link:hover {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+  border-bottom-color: var(--baseline);
+}
+
+.cad-card .nav-tabs .nav-link.active {
+  color: var(--text-primary);
+  background: transparent;
+  border-bottom-color: var(--accent);
+}
+
+.cad-card .nav-tabs .nav-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.cad-phase-panel { padding-top: 14px; font-size: 0.8125rem; overflow-x: auto; }
+
+.cad-cell-sub { font-size: 0.6875rem; color: var(--text-muted); margin-top: 1px; }
+.cad-cell-muted { color: var(--text-muted); font-style: italic; }

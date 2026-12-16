@@ -136,6 +136,8 @@ mod_overview_server <- function(id, state) {
 
         phase_card(d, mode, has_baseline),
 
+        phase_tabs_card(d, mode, has_baseline),
+
         progress_history_card(state),
 
         cad_grid(
@@ -384,4 +386,90 @@ progress_history_card <- function(state) {
       y_fmt = function(v) paste0(round(v), "%"),
       value_fmt = function(v) paste0(formatC(v, format = "f", digits = 1), "%"),
       y_title = "Percentage of all applications in scope. This chart ignores the sidebar filters, because each snapshot records the whole scope."))
+}
+
+# --- the per-phase application lists ----------------------------------------
+
+# One tab per phase, each listing the applications in it. This is the part of
+# the front page somebody actually works from: the name to open, the URL to
+# send on, who owns it and where its decision stands.
+phase_tabs_card <- function(d, mode, has_baseline) {
+  if (!nrow(d)) return(NULL)
+  phases <- levels(phase_factor(d$phase, d$baseline_phase_order))
+  phases <- phases[phases %in% d$phase]
+  if (!length(phases)) return(NULL)
+
+  panels <- lapply(phases, function(ph) {
+    rows <- d[blank_na(d$phase) == ph, , drop = FALSE]
+    bslib::nav_panel(
+      title = sprintf("%s (%s)", ph, fmt_int(nrow(rows))),
+      htmltools::div(class = "cad-phase-panel", phase_table(rows, mode))
+    )
+  })
+
+  cad_section(
+    "Applications by phase",
+    sprintf("Every application in each phase, with its address, its owner and where its decision stands. %s",
+            if (has_baseline) {
+              "An application the platform no longer has keeps its row here rather than disappearing from its phase."
+            } else {
+              "Phases come from the scope baseline; without one every application sits in a single group."
+            }),
+    do.call(bslib::navset_tab, panels)
+  )
+}
+
+phase_table <- function(rows, mode) {
+  if (!nrow(rows)) return(cad_empty("No applications in this phase match the current filters."))
+  live <- as_lgl(rows$on_platform)
+  tbl <- data.frame(
+    Status = match(rows$migration_status, STATUS_LEVELS),
+    Application = rows$display_name,
+    Owner = rows$owner_label,
+    URL = ifelse(live & has_text(rows$app_url), rows$app_url,
+                 ifelse(has_text(rows$app_url), rows$app_url, "")),
+    stringsAsFactors = FALSE, check.names = FALSE
+  )
+  reactable::reactable(
+    tbl,
+    defaultPageSize = 10,
+    showPageSizeOptions = TRUE,
+    pageSizeOptions = c(10, 25, 50, 100),
+    searchable = nrow(tbl) > 10,
+    highlight = TRUE, compact = TRUE, borderless = TRUE,
+    defaultSorted = list(Status = "asc"),
+    columns = list(
+      Status = reactable::colDef(
+        width = 134, align = "left",
+        cell = function(value, index) cad_status_pill(rows$migration_status[index], mode)),
+      Application = reactable::colDef(
+        minWidth = 170,
+        cell = function(value, index) {
+          # A link to content that has been removed would 404, so a deleted
+          # application is named rather than linked.
+          if (live[index] && has_text(rows$app_url[index])) {
+            htmltools::tags$a(href = rows$app_url[index], target = "_blank",
+                              rel = "noopener noreferrer", title = rows$guid[index], value)
+          } else {
+            htmltools::tags$span(title = rows$guid[index], value)
+          }
+        }),
+      Owner = reactable::colDef(
+        minWidth = 120,
+        cell = function(value, index) {
+          email <- rows$owner_email[index]
+          htmltools::tagList(
+            htmltools::div(value),
+            if (has_text(email)) htmltools::div(class = "cad-cell-sub", email))
+        }),
+      URL = reactable::colDef(
+        minWidth = 230, class = "cad-mono",
+        cell = function(value, index) {
+          if (!has_text(value)) {
+            return(htmltools::tags$span(class = "cad-cell-muted", "not on the platform"))
+          }
+          htmltools::tags$span(title = value, value)
+        })
+    )
+  )
 }

@@ -129,6 +129,10 @@ The API can describe what an application *is*. It cannot know what the team has 
 
 Every row on the Applications tab names the source that decided it, so a status is always traceable back to where it came from.
 
+### The front page
+
+The Overview opens on the scope: how many applications the review is accountable for, what has been decided, how far the outreach got, and the per-phase split. Beneath that, one tab per phase lists the applications in it with its address, its owner and where its decision stands, so the page can be worked from directly rather than only read. An application the platform no longer has keeps its row in its phase; it is named rather than linked, because a link to removed content would only 404.
+
 ### Downloading the report
 
 The Overview carries the report, because the front page is where somebody decides to send a list to an owner. Three downloads, all following the sidebar filters: the full workbook (Readme, Summary, By phase, Applications, Not on the platform, Usage by day, Register, Progress history, Fetch log), the applications as CSV, and the per-phase rollup as CSV.
