@@ -220,14 +220,27 @@ write_workbook <- function(file, state, applications) {
   # The per-phase rollup is the table people copy out of the front page, so
   # it belongs in the report rather than only on screen.
   by_phase <- tryCatch(phase_summary(state$apps()), error = function(e) data.frame())
+  # The two scope exceptions, as sheets: the counts in the banner are only
+  # useful to somebody who can see which applications they are.
+  columns <- function(g, cols) g[, intersect(cols, names(g)), drop = FALSE]
   missing <- tryCatch({
     g <- state$apps()
-    g[!as_lgl(g$on_platform), intersect(c("guid", "display_name", "phase", "owner_label",
-                                          "migration_status", "status_source"), names(g)),
-      drop = FALSE]
+    columns(g[!as_lgl(g$on_platform), , drop = FALSE],
+            c("guid", "display_name", "phase", "owner_label", "owner_email",
+              "migration_status", "status_source", "baseline_migration_decision",
+              "baseline_response", "baseline_guid_match_confidence",
+              "baseline_comments", "app_url"))
+  }, error = function(e) data.frame())
+  unlisted <- tryCatch({
+    g <- state$apps()
+    columns(g[as_lgl(g$on_platform) & !as_lgl(g$in_baseline), , drop = FALSE],
+            c("guid", "display_name", "name", "owner_label", "owner_email", "app_class",
+              "app_mode", "access_scope", "last_deployed", "activity", "total_events",
+              "migration_status", "app_url"))
   }, error = function(e) data.frame())
   sheets <- list(Readme = notes, Summary = summary, `By phase` = by_phase,
                  Applications = applications, `Not on the platform` = missing,
+                 `Not in the baseline` = unlisted,
                  `Usage by day` = daily, Register = inv$register,
                  `Progress history` = state$history(), `Fetch log` = inv$log)
   for (nm in names(sheets)) {

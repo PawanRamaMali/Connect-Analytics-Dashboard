@@ -16,6 +16,11 @@ CONNECT_SERVER=https://connect.example.com
 # is. The dashboard only ever issues GET requests with this key.
 CONNECT_API_KEY=replace-with-an-administrator-api-key
 
+# Naming (optional)
+# -----------------------------------------------------------------------------
+# The name shown in the navbar and the browser tab. APP_TITLE is accepted too.
+# CONNECT_APP_TITLE=Connect Analytics Dashboard
+
 # Snapshots (optional, recommended)
 # -----------------------------------------------------------------------------
 # Reading a large estate takes long enough that doing it on every page load is
@@ -98,7 +103,7 @@ CONNECT_API_KEY=replace-with-an-administrator-api-key
 # tracks every row in it, including GUIDs the platform no longer has - those are
 # reported as Deleted rather than quietly leaving the totals.
 #
-#   Rscript tools/import_tracker.R <tracker.xlsx>
+#   Set TRACKER_FILE at the top of tools/import_tracker.R, then run the file.
 #
 # Set to "none" to report only what the catalog returns. An empty value does
 # not switch it off: an unset variable falls back to the default path.
@@ -109,8 +114,7 @@ CONNECT_API_KEY=replace-with-an-administrator-api-key
 
 # Recommended for a deployed app: keep the scope in a pin. It is the only way
 # a deleted application can show its real name, owner and address on screen
-# while none of that is committed to the repository. Publish it with:
-#
-#   Rscript tools/import_tracker.R <tracker.xlsx> --pin
+# while none of that is committed to the repository. Publish it by setting
+# WRITE_TO_PIN <- TRUE at the top of tools/import_tracker.R and running it.
 #
 # CONNECT_BASELINE_PIN=yourname/migration-scope

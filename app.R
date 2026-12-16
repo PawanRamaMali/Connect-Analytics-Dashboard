@@ -7,6 +7,7 @@
 #
 #   CONNECT_SERVER=https://connect.example.com
 #   CONNECT_API_KEY=<administrator API key>
+#   CONNECT_APP_TITLE=<the name shown in the navbar>   (optional)
 #
 # Everything else lives in R/: the data layer (config, api, status, register,
 # usage, inventory, snapshot), the component layer (viz, charts) and one Shiny
@@ -28,7 +29,10 @@ for (f in sort(list.files("R", pattern = "[.][Rr]$", full.names = TRUE))) {
 }
 
 CFG <- app_config()
-APP_TITLE <- "Connect Analytics Dashboard"
+# The name in the navbar and the browser tab. Set CONNECT_APP_TITLE (or
+# APP_TITLE) to call it something else; it is read at startup like every other
+# setting, so change it and restart.
+APP_TITLE <- CFG$app_title
 
 # ---------------------------------------------------------------------------
 # UI

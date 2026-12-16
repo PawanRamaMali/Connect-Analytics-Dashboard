@@ -33,6 +33,7 @@ mod_phases_server <- function(id, state) {
         cad_completeness_banner(inv, cfg),
         scope_banner(inv, cfg, d),
         phase_card(d, mode, has_baseline),
+        exceptions_card(d, mode, has_baseline),
         phase_tabs_card(d, mode, has_baseline),
         cad_note("Every table on this page filters itself: type under a column heading to narrow it, and use the search box to look across all of its columns at once. Filtering a table changes what that table shows, and nothing else on the page."),
         cad_note("A retirement decision is not a completed retirement, and unrecorded communication is not inferred. Verify owner approval, dependencies, archiving and the source GUID before anything is removed.")
@@ -168,6 +169,112 @@ phase_card <- function(d, mode, has_baseline) {
     ),
     cad_legend(status_parts_table(d$migration_status, mode))
   )
+}
+
+# The two counts in the scope banner, named rather than only counted. "15 were
+# not found" is not a finding anybody can act on: the GUIDs are. Each row here
+# is a thing to check against the tracker or the server, so the GUID leads.
+exceptions_card <- function(d, mode, has_baseline) {
+  if (!has_baseline) return(NULL)
+  gone <- d[!as_lgl(d$on_platform), , drop = FALSE]
+  extra <- d[as_lgl(d$on_platform) & !as_lgl(d$in_baseline), , drop = FALSE]
+  if (!nrow(gone) && !nrow(extra)) return(NULL)
+
+  panels <- list()
+  if (nrow(gone)) {
+    panels <- c(panels, list(bslib::nav_panel(
+      title = sprintf("Not on the platform (%s)", fmt_int(nrow(gone))),
+      htmltools::div(
+        class = "cad-phase-panel",
+        cad_note("Each of these GUIDs is in the agreed scope but was not returned by the content catalog when it was read. Usually the content was deleted. It can also be a GUID that was never right, or content this API key cannot see, which is why the row shows what the baseline recorded rather than asserting it is gone."),
+        missing_table(gone, mode)))))
+  }
+  if (nrow(extra)) {
+    panels <- c(panels, list(bslib::nav_panel(
+      title = sprintf("Not in the baseline (%s)", fmt_int(nrow(extra))),
+      htmltools::div(
+        class = "cad-phase-panel",
+        cad_note("These are on the platform now but are not in the agreed scope, so nobody has been asked about them. Add them to the tracker if they are in scope; they have no phase until somebody does."),
+        extra_table(extra, mode)))))
+  }
+
+  cad_section(
+    "Scope exceptions",
+    "Where the agreed scope and the live catalog disagree, listed one row at a time with the GUID to check.",
+    do.call(bslib::navset_tab, panels),
+    cad_note("Both lists are in the downloaded workbook as well, on the 'Not on the platform' and 'Not in the baseline' sheets.")
+  )
+}
+
+missing_table <- function(rows, mode) {
+  tbl <- data.frame(
+    GUID = rows$guid,
+    Application = blank_na(rows$display_name),
+    Phase = blank_na(rows$phase),
+    Owner = blank_na(rows$owner_label),
+    Email = blank_na(rows$owner_email),
+    Status = match(rows$migration_status, STATUS_LEVELS),
+    `Baseline decision` = blank_na(rows$baseline_migration_decision),
+    `GUID confidence` = blank_na(rows$baseline_guid_match_confidence),
+    `Recorded address` = blank_na(rows$app_url),
+    stringsAsFactors = FALSE, check.names = FALSE
+  )
+  cad_table(
+    tbl, page_size = 25L,
+    columns = list(
+      GUID = reactable::colDef(minWidth = 260, class = "cad-mono"),
+      # A baseline row with no name falls back to its own GUID upstream, which
+      # would print the same 36 characters twice on one line.
+      Application = reactable::colDef(
+        minWidth = 170,
+        cell = function(value, index) {
+          if (has_text(value) && !identical(value, rows$guid[index])) return(value)
+          htmltools::tags$span(class = "cad-cell-muted", "name not recorded")
+        }),
+      Phase = reactable::colDef(minWidth = 120),
+      Owner = reactable::colDef(minWidth = 110),
+      Email = reactable::colDef(minWidth = 160),
+      Status = cad_status_column(rows$migration_status, mode),
+      `Baseline decision` = reactable::colDef(minWidth = 150),
+      # Anything other than a GUID taken straight from the API is a provisional
+      # match, and a provisional match is the likeliest reason a GUID is
+      # "missing" without the content ever having been deleted.
+      `GUID confidence` = reactable::colDef(
+        minWidth = 150,
+        cell = function(v) if (has_text(v)) v else
+          htmltools::tags$span(class = "cad-cell-muted", "not recorded")),
+      `Recorded address` = reactable::colDef(minWidth = 230, class = "cad-mono")
+    ))
+}
+
+extra_table <- function(rows, mode) {
+  tbl <- data.frame(
+    GUID = rows$guid,
+    Application = blank_na(rows$display_name),
+    Owner = blank_na(rows$owner_label),
+    Email = blank_na(rows$owner_email),
+    Type = blank_na(rows$app_class),
+    `Last deployed` = blank_na(rows$last_deployed),
+    URL = blank_na(rows$app_url),
+    stringsAsFactors = FALSE, check.names = FALSE
+  )
+  cad_table(
+    tbl, page_size = 25L,
+    columns = list(
+      GUID = reactable::colDef(minWidth = 260, class = "cad-mono"),
+      Application = reactable::colDef(
+        minWidth = 170,
+        cell = function(value, index) {
+          if (!has_text(rows$app_url[index])) return(value)
+          htmltools::tags$a(href = rows$app_url[index], target = "_blank",
+                            rel = "noopener noreferrer", title = rows$guid[index], value)
+        }),
+      Owner = reactable::colDef(minWidth = 110),
+      Email = reactable::colDef(minWidth = 160),
+      Type = reactable::colDef(minWidth = 130),
+      `Last deployed` = reactable::colDef(minWidth = 130),
+      URL = reactable::colDef(minWidth = 230, class = "cad-mono")
+    ))
 }
 
 # One tab per phase, each listing the applications in it. This is the part of

@@ -40,6 +40,7 @@ Rscript -e 'shiny::runApp(".", launch.browser = TRUE)'
 |---|---|---|---|
 | `CONNECT_SERVER` | yes | — | Base URL of the Connect server: scheme and host only |
 | `CONNECT_API_KEY` | yes | — | **Administrator** API key. Used for GET requests only |
+| `CONNECT_APP_TITLE` | no | `Connect Analytics Dashboard` | The name in the navbar and the browser tab. `APP_TITLE` is accepted too |
 | `CONNECT_BASELINE_PATH` | no | `data/scope_baseline.csv` | The agreed scope; falls back to `data/scope_app_ids.json`. Set to `none` to report only what the catalog returns |
 | `CONNECT_BASELINE_PIN` | no | — | Keep the scope baseline in a pin instead of a CSV |
 | `CONNECT_SNAPSHOT_PIN` | no | — | Pin name for the estate snapshot. Turns on fast loading and the progress-over-time chart |
@@ -200,6 +201,15 @@ Phases opens on the table the tracker leads on: every phase of the review, split
 
 The Overview is the shape of the whole estate rather than a working list: progress against the scope, the status split, who holds what, where the backlog sits, and the trend across snapshots.
 
+### Scope exceptions
+
+Where the agreed scope and the live catalog disagree, the Phases tab lists the rows rather than only counting them, because "15 were not found" is not something anybody can act on and fifteen GUIDs are. One sub-tab per direction:
+
+- **Not on the platform** — in the baseline, not returned by the catalog. Usually the content was deleted, but it can also be a GUID that was never right or content this key cannot see, so each row carries what the baseline recorded: name, phase, owner, the decision already taken, and the **GUID confidence** that says whether the identifier came straight from the API or was matched by name and owner. A provisional match is the likeliest reason a GUID is "missing" without anything having been deleted.
+- **Not in the baseline** — on the platform now, but nobody has been asked about it. These have no phase until somebody adds them to the tracker.
+
+Both lists are also sheets in the downloaded workbook.
+
 ### Filtering
 
 There is no filter panel. Every table filters itself: a row of boxes under the column headings narrows that table, and a search box above it looks across all of its columns at once. A filter applies to the table it is in and to nothing else, so no figure elsewhere on the page is quietly re-scoped by something typed in a corner.
@@ -208,7 +218,7 @@ Two columns read differently. A **Status** filter matches the status name even t
 
 ### Downloading the report
 
-Phases carries the report, because the front page is where somebody decides to send a list to an owner. Three downloads, each covering the whole scope rather than whatever a table is currently filtered to: the full workbook (Readme, Summary, By phase, Applications, Not on the platform, Usage by day, Register, Progress history, Fetch log), the applications as CSV, and the per-phase rollup as CSV.
+Phases carries the report, because the front page is where somebody decides to send a list to an owner. Three downloads, each covering the whole scope rather than whatever a table is currently filtered to: the full workbook (Readme, Summary, By phase, Applications, Not on the platform, Not in the baseline, Usage by day, Register, Progress history, Fetch log), the applications as CSV, and the per-phase rollup as CSV.
 
 ### The status vocabulary
 

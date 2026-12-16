@@ -29,6 +29,11 @@ normalize_server <- function(url) {
 
 app_config <- function() {
   cfg <- list(
+    # --- naming -----------------------------------------------------------
+    # CONNECT_APP_TITLE matches the rest of the variables; APP_TITLE is
+    # accepted too, because it is the name people reach for first.
+    app_title           = env_chr("CONNECT_APP_TITLE",
+                                  env_chr("APP_TITLE", "Connect Analytics Dashboard")),
     # --- source platform (required) ---------------------------------------
     server              = normalize_server(env_chr("CONNECT_SERVER")),
     api_key             = env_chr("CONNECT_API_KEY"),
@@ -119,6 +124,9 @@ key_fingerprint <- function(key) {
 
 config_display <- function(cfg) {
   rows <- list(
+    c("CONNECT_APP_TITLE", sprintf("%s%s", cfg$app_title,
+                                   if (identical(cfg$app_title, "Connect Analytics Dashboard"))
+                                     " (the default)" else "")),
     c("CONNECT_SERVER", cfg$server %||% "not set"),
     c("CONNECT_API_KEY", key_fingerprint(cfg$api_key)),
     c("CONNECT_TARGET_SERVER", cfg$target_server %||% "not set"),

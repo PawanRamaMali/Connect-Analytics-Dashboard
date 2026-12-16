@@ -1824,10 +1824,10 @@
   },
   "files": {
     ".Renviron.example": {
-      "checksum": "113c66e4bdbb0b325e75fc9c6f6d8695"
+      "checksum": "3fbda847d24bfc93381ce2e9d3b4f68e"
     },
     "app.R": {
-      "checksum": "e03cb26d64373a7576a97c9b3682c7e7"
+      "checksum": "10a2ef5833c69f450bfd2f12360095fe"
     },
     "data/migration_register.example.csv": {
       "checksum": "b2ade8c9797c0244f5fef9fbc5a2bc65"
@@ -1845,7 +1845,7 @@
       "checksum": "2b9a70dd636b636b5e5ddb5912f8dd23"
     },
     "R/01_config.R": {
-      "checksum": "715154a4fc035a7985c3b20096289c9d"
+      "checksum": "c4ab50a37b5038a9fe5b11ccdbe56239"
     },
     "R/02_api.R": {
       "checksum": "2d3904e0099db087da90680b82f7b991"
@@ -1878,19 +1878,19 @@
       "checksum": "6fd67c6c6f0c811b224eb6fb6233c0cf"
     },
     "R/12_table.R": {
-      "checksum": "584f275374833b8240f39aa56f2180d6"
+      "checksum": "5bf928b343d3d28ad7def529165ac260"
     },
     "R/20_mod_phases.R": {
-      "checksum": "026ed0526f7463129523aa65cf80ca27"
+      "checksum": "fe5160da485e46e84d0f009057c2beca"
     },
     "R/21_mod_overview.R": {
-      "checksum": "29cdfc81a50a68c5e532c1cff43a4261"
+      "checksum": "2dacff0a3282c155de0d57b8e2dbfe36"
     },
     "R/22_mod_usage.R": {
       "checksum": "0bf519a245b456a7227d6495bc21604e"
     },
     "R/23_mod_applications.R": {
-      "checksum": "766c183277ce98bf67cf956aafd461d8"
+      "checksum": "726a72c63103f6ff47a703b676b84ea2"
     },
     "R/24_mod_decisions.R": {
       "checksum": "bd760e823332fb481be08572e5a6424c"
@@ -1902,13 +1902,13 @@
       "checksum": "f459f91ba058f3effa0d79f56c090de7"
     },
     "README.md": {
-      "checksum": "9ea6b438451fcaf8ce35bac6447ded37"
+      "checksum": "39f582b7e059ddcf534c2390461cfe97"
     },
     "www/charts.js": {
       "checksum": "1f24a7da4a0278ec22f286b357cf72b2"
     },
     "www/dashboard.css": {
-      "checksum": "f4f795b185cdcd0b7927cdd17f9ebd24"
+      "checksum": "74bc81b63ed9ff273f0ebfdc80ec14e1"
     }
   },
   "users": null

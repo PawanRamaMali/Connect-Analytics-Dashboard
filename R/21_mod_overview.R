@@ -175,16 +175,18 @@ scope_banner <- function(inv, cfg, d) {
   bits <- list()
   if (gone > 0L) {
     bits <- c(bits, list(htmltools::tags$li(htmltools::HTML(sprintf(
-      "<strong>%s</strong> in the baseline %s not found in the catalog, so %s reported as <strong>Deleted</strong> rather than dropped from the totals.",
+      "<strong>%s</strong> in the baseline %s not found in the catalog when it was read, so %s reported as <strong>Deleted</strong> rather than dropped from the totals. %s listed by GUID under 'Scope exceptions' on the Phases tab.",
       pluralise(gone, "application"), if (gone == 1L) "was" else "were",
-      if (gone == 1L) "it is" else "they are")))))
+      if (gone == 1L) "it is" else "they are",
+      if (gone == 1L) "It is" else "They are")))))
   }
   if (extra > 0L) {
     bits <- c(bits, list(htmltools::tags$li(htmltools::HTML(sprintf(
-      "<strong>%s</strong> on the platform %s in the baseline, so %s shown as 'Not in the baseline'. Add %s to the scope if %s in scope.",
+      "<strong>%s</strong> on the platform %s in the baseline, so %s shown as 'Not in the baseline' and nobody has been asked about %s. %s listed by GUID under 'Scope exceptions' on the Phases tab.",
       pluralise(extra, "application"), if (extra == 1L) "is not" else "are not",
       if (extra == 1L) "it is" else "they are",
-      if (extra == 1L) "it" else "them", if (extra == 1L) "it is" else "they are")))))
+      if (extra == 1L) "it" else "them",
+      if (extra == 1L) "It is" else "They are")))))
   }
   cad_banner("Scope and catalog differ", htmltools::tags$ul(bits), tone = "info")
 }
