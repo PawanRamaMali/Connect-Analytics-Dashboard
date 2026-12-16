@@ -1,0 +1,2137 @@
+{
+  "description": "Migration scope: every application the review is accountable for. Identifiers only - no names, owners or addresses.",
+  "generated_utc": "2026-12-16T08:19:28Z",
+  "count": 426,
+  "applications": [
+    {
+      "source_guid": "3c9ab5c8-9438-4104-b144-db75617f2c4f",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "c5cf1972-7bb3-479b-8791-76aba7633837",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "a3c900f5-483c-4988-99dd-034973b22b95",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "9de52ae0-49c4-4233-92be-e0f4dce6234b",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "02a9b591-14ed-43a0-832f-b0b24eff38cb",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "4baf2f35-2de8-49c6-9998-8acee3998432",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "4fade926-5524-4f94-9f43-2ec360c80e33",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "5339c257-5a74-4f0b-af86-173489f3f844",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "596c018e-377c-4bc6-abe1-5b2f0edd9434",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "59c7d520-6eeb-4c2b-9c85-f0414f47c5b3",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "934f5576-ed60-4dc3-ad8b-8d74dd6b3977",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "a7b7061d-ec02-45af-b551-a8b1a10edf8c",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "c30c4f85-5e4d-494a-994c-54c7c1c9bc0a",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "c6e3c492-5bf9-42cf-82be-8b2d38e162ff",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "3164394f-51dc-4d8b-9d1f-f89cbf844a97",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "af0f6f11-2f91-4791-9721-e074aa42bb5b",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "dd46b53c-0eb9-498e-89c0-5ca8a01a75d2",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "2d22d8ae-ba33-4a11-9a8d-df6f9efdd2b5",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "46d4c152-2629-4f31-af50-9297e17039c0",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "5a324a3a-56f2-4582-b542-3a28b2d09a39",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "40c8b097-da53-4d6b-8d96-5aabe5e07231",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "e29b44b3-e4ec-4092-80da-68ea214d5dc5",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "1cf940e1-2fa7-48e1-a8a2-6640ba990bf5",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "8eb54241-e0e8-4cee-bc01-8823c6d87b77",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "b3c1d2dc-677d-4760-a74e-4bdebefded6c",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "6bba9237-4721-434d-b388-a3eb9a34bde9",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "ef041eac-d98c-47dc-879d-328ea0973399",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "8a217715-dc59-4f40-bffc-310718d73c07",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "42528bfb-2368-4229-a29a-401e7aa6317d",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "c5bd238e-fa01-4803-9873-515ab09e78cb",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "40cd6c40-dcc4-42ac-9294-39290f8644b6",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "9d6316b8-f0ee-4adf-8aa8-f92c1d1113a2",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "b386610d-9dbc-403b-a0f9-d274131bd6f8",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "ef043e51-8867-4920-9902-082fbecdbb0b",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "c2446be3-867b-403c-b06a-2f6f4f6b885d",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "d267d2f4-edc0-4403-9490-cb26d57905b3",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "3e91dfca-ef53-4ee1-9e92-0a234226da39",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "e3676eea-6282-41ac-81e1-8a05b3fa6f80",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "08c1ea23-0084-487b-98fb-067389d56dea",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "cc4cf008-7447-491a-9981-c6c18f445840",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "a9a09dec-6908-4124-b168-18370904acc8",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "f9097a48-3520-4d9f-ad51-5e46f9d14dbd",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "53419ef5-0b24-401e-a0d8-d7507850c1d9",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "14c33465-21a0-41ca-b127-881e6b677112",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "a2b92f7e-a6fd-487c-a858-67986d756683",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "0d3bea7f-d504-4d88-ad0b-124702348462",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "2b8e6007-a53e-40ec-9010-5f4d8d8f2387",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "57061309-2a88-43cb-a3e3-9a02ba3e95d6",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "744c6336-0345-4efe-bec3-e7647230b236",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "9578ed38-8743-46f4-9629-076b9e1c8681",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "475e1851-313f-4576-b5a6-81ac8d9de8ca",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "db623b02-7177-4a5c-ba05-00202134893d",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "8326c11b-3a14-4ac0-9a10-35031d2869c3",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "a4241359-ba88-44bb-8425-83a4084ddaa0",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "be1f8ce8-99e2-48a9-b88a-57188c4b2004",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "2b4cbf48-7bb8-4360-93b8-f7ac457be20e",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "225d6def-96e3-4aaf-8aaf-62f410d97b1c",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "2fe72efa-d86a-48b6-b899-101ec91e84d1",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "736da853-a14b-4b81-bb2c-4c5bd6e4f5f0",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "f881ccb8-5f0c-466e-a6f9-a3824ff5fca9",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "fbf4ef22-421a-4124-8185-2177f4b338f6",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "f9403dde-e74e-4eac-aec0-d2557ea0fbb6",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "69caa0cd-741e-4b04-bbe4-683839a68174",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "2b07906a-1f81-494f-a94e-300aafd38c28",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "3e2d6a1a-337e-402f-8015-0a6a3aa6d116",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "4ffc9d4f-bb9b-4a45-9a7f-16e9e1f8bda5",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "f1674f84-71ee-4f5e-af98-28b7048da6e0",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "4be695fa-7f0e-4e47-9e05-31ad1029db35",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "b3a6b371-3f09-46ea-b64b-76bc6dadc944",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "1c4435c1-42b6-4e1e-8e9a-931e5dbc3093",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "4fceb641-a681-4b84-ab1b-0c45755943de",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "65609fe9-e2a6-4b81-ab4b-f528d30d6eee",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "b5444b39-b677-4a4f-9a06-bd98c2b1590c",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "973ebd00-374a-438c-930f-a9900fbbdb9b",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "b5856774-5a96-4228-b23b-438244faa562",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "9a19fd71-6630-405c-a092-0732cc5e1fac",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "2a20c609-f764-4397-b3ba-d6f22a3137a3",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "b1b39959-2fbb-4247-b2d2-9fc120708b4a",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "f4fcdc2e-33cb-468f-b6e6-6edc47d17d8a",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "f9524151-d901-412d-b124-290a52486ac3",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "3a4f38c5-cb4f-4587-a502-d6f88e16ce8b",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "4efbacfc-04f9-4bb3-9b2d-4199c6399d75",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "72e29e08-0a6a-435c-b358-23dfd56cc128",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "0d6e2719-7d72-4b3f-9b7f-9cfa37be9cbe",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "225da55b-a764-4f3a-9f1e-528570cd67be",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "3708d103-8974-41a4-b161-0966e916b624",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "82dfb7e3-73bd-4fe6-bf90-a7b94a7dfae1",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "8802e0d9-3d15-4fee-bfae-b1b3ee9cc8fe",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "8d76d770-bbf2-452e-95db-399d8b11a1a7",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "63ed2f44-249c-4de5-bdbc-ee5c098033e1",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "ae941186-9353-47ae-b70d-2eceae16bc52",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "b4fb40a3-953f-411d-b1c9-7e5f4c82bd2a",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "fd7cad0f-1830-4232-b266-295941de7b86",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "98b665ff-1fb1-451a-a506-ff1d86e5efcc",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "20275211-2ffb-4041-a062-78b1c051888e",
+      "phase": "Drafts",
+      "phase_order": "1"
+    },
+    {
+      "source_guid": "ccc45056-616f-4195-a111-08e98df83c3c",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "b3909d40-4469-4dd9-bdab-b0f6fd95eb58",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "6d47db41-ed92-43d3-a334-205f7faed6e2",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "fe2118d4-1ffc-4e65-ae0d-ab24196ad461",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "26b1aaec-2bfd-4811-a891-78462a23f4b7",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "246cad2f-5e70-49e8-b9d0-2caaaaf15c3b",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "66f01b0a-4914-4dd8-9dcd-34fd53da1e70",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "5faf28d1-74e2-4f5b-9f4e-e3268c683400",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "bab64d40-6a0a-497d-b973-9065c8bd2304",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "c2a73273-6817-4e2e-9ecc-6f758dafabef",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "b56a0c3e-5a65-44b6-8450-42aa3a87ed45",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "34908599-bd28-4aed-ba6e-0886c1694288",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "d530eca1-12e0-4d51-bd98-029acda88ac2",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "fdf43225-4056-4c60-acf6-e49c0c651ed3",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "a1f4026d-3c28-4d90-8dc8-856107ea64a5",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "f85e63fe-ab37-44b7-b4e6-594ae192d29b",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "df7acbd7-090d-439e-833b-523c4e2c2b60",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "3c6b20ef-9280-4fcd-bf9e-d589867237e1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "0001274a-0510-4ac2-aa02-70312fa23e81",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "bb6eee8b-a0d2-49c7-89e7-0c9a49db6937",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "d8a81559-3e53-4372-a328-f76cb4ec31a1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "efaf104f-80a7-4e6c-9eb3-59f6ad68ee87",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "8dcd31b1-bf58-47be-9749-1ff79e7a7a89",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "80bd01a1-8b6d-4066-9092-fbe2a1eeed46",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "1c88781d-972d-4efc-8ebd-cb6cf9317b42",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "142d09b0-8d56-4c33-bccd-4f49d631e62c",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "00ac1710-c056-420d-b2ea-fcdb1e31f39f",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "456b2949-fe97-40eb-9059-5b4d0170dbe1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "6724e5af-89a1-4bc2-8bf8-bd1132a37da1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "a230c391-b78f-468c-b600-1e80d63a5e83",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "ef67e5de-45b0-466f-a6cd-7c742c62f1fb",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "f6dfc5bf-62e0-4fef-9f48-f63ded17f52d",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "21b2f4b4-8f92-4937-99ac-787ddf55e362",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "56962827-8e43-4620-8675-557e6f8499b0",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "f3ef7ac9-431a-4f02-bf36-373c3b239301",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "5951a9d8-b486-460e-b63f-a5fb8c93b649",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "5482ae7c-4b26-467d-a655-5f2c97fa3a24",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "59c30bf2-dec6-47b1-b7a9-025e8ae6e46e",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "30a7e543-ff5e-490a-996d-42eb85e58989",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "ccd241a3-9dfd-46b4-8689-1927cb74c410",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "d3d63152-e5db-47ab-b745-5d9f63987fe6",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "ac1d543f-517b-4868-a847-63067fb02f8a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "ddc709ae-1432-4578-855d-e71d1229bd97",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "e5e31b0a-2bbe-40dd-803d-d361cac67f87",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "9a099467-50b5-40a5-a0b3-c51b75cfbfc8",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "a66d7848-3995-4898-987c-597afa509624",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "a96d11ff-a455-4289-b2a4-628a7fb87077",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "816e7560-becd-4444-8492-0832d265f755",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "0b295393-37b2-41f1-919c-73e8bf5d407d",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "c8a89817-1f5f-42e5-8216-3197b3f5abb9",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "af19dba5-4847-4b2f-8be8-72d047b0af0a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "b46967bb-8081-43f7-8384-305fd6fe65dd",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "4f29a799-0903-4dac-9d1e-5882fcf7774d",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "7c7c3182-5821-48e8-a84b-98a1c406525d",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "6a04966d-ff74-4c47-ac3a-9009affd79f1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "860c62bd-a02f-4165-81d8-2dcf2600c126",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "74497f81-d547-4834-984a-2c09329330ea",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "f3dc84ab-6928-419f-817a-813ad5e40ad5",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "fb822f43-94db-458d-b598-16a003156641",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "e8268b57-ba10-4ecd-9e42-6d2f2a09c810",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "2149fcac-9de4-4eb3-9e0b-60d0f36e67ae",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "a94ab29e-f092-460a-9675-2f608c70b7ed",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "87ed3809-8e5a-4f1b-8f81-7d7b6b3f31d7",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "7ad71028-1f90-47df-a75d-7362e3f56967",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "06bbf406-85c2-4b6f-ab36-cb792350ad09",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "49dc8f7a-1bb5-4742-8769-db813ea6e450",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "f5fa6749-54f0-4bb4-ab1b-188506a572f8",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "cf0c6ea7-15fb-431b-935b-98974280b621",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "0035193e-b4b6-46fd-961f-b40c7a6fd828",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "1bed82ab-c89a-4536-a529-90a42579c86b",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "bfdb76b9-e7ed-462a-b6e1-d4d69758a12e",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "e54388a9-bc6c-4b20-bb9f-bdefb22cec9e",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "a7004c5a-c2d0-4d34-8dab-1eeadd6f640c",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "dab58dfd-0875-4eff-9e11-f2d0b1bf3c0e",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "d4fa4454-ae62-483f-984a-7fb116832444",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "6b4b2b1c-e734-4a2d-ba74-afe62b28d113",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "e3cc6f30-4618-4852-88b0-f5d95ad18383",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "cbbd8bb0-cf0b-4e75-aecf-2e63b25c7068",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "3f315a2b-1249-4e7f-be29-a52f1bc0e3d1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "b6920513-aac1-4a27-9ab4-f158acc658af",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "ae56797a-0924-4a56-aa21-ed0d078970f2",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "e67a7dfe-d380-4cbe-9cf2-c5ee32fff164",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "858d7137-ab58-4d97-ade0-d1b5e90c8496",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "9ae9d404-e6d3-410f-91cd-5e11a86b093b",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "cab18126-2cad-465d-a697-8077ed5ddb8e",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "feb7106e-10b9-40d2-9088-f69d1379c3ac",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "62519388-5d1b-4ee5-9e4f-524cf8b65cd3",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "4ce66b9a-3c7f-4e95-9e37-4528ec0192ee",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "9081c877-9d34-4964-892a-5e07646f9373",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "6b80712d-829a-4f15-8f63-276a675a54d2",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "7eda8e27-cfed-4494-947e-d45902caaee4",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "b0017f4b-1689-4b83-8be4-e3d40c395415",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "dbf5c43b-20f1-46d5-961a-32f560083ed1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "dec1e912-d43b-4d03-9d9e-662d66b9d715",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "eb7ee797-1b9b-4bdd-9b20-62cf3b582c1a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "205deae2-653a-4cb5-8c82-de6354b1a02a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "ecdaa8fc-fc56-4882-a827-66b671ae4abb",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "f96269b5-1dbe-4f98-bf69-0b0cdfc55683",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "6229a777-8722-4477-844b-4c72091d1fd1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "e171da53-85e2-42dc-92b1-559628257454",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "974158ad-1a11-4572-8512-d2923f5740a1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "ab929945-4f58-42cc-b25c-77630e9117c4",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "51409c01-05ae-4efd-8e09-db5bbce7099b",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "8cdb83f5-02e4-4f02-bf5e-93196400f3db",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "12e4b3df-3555-4b24-abe8-15c80c4d6367",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "420f3554-54f0-40d1-8000-d29a2907c7c1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "513eb2a5-a588-4432-b489-d42f10b343c1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "fbd30ad4-b1aa-4b1c-8b6f-e96a99d0843e",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "7c15e91a-46bf-464f-b6db-44f865a59ba2",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "c682ae20-c370-4f9a-af0b-24ad524e35cc",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "3b39a44c-3d7a-4fbe-8fa9-7aa6aa0eabdf",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "9a5dee2f-1749-4e46-aef0-3e0b1bbd112c",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "be550fab-c331-4cf4-9cdc-dfc6f3181b85",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "d695075d-885c-4dfa-8d16-6900ad1a704b",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "1d5181d7-e8ae-4048-9091-f9f36ac6f607",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "bae9502e-3d67-4029-a0e1-920d9afa4470",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "fb01ae94-d4b6-4500-a523-54c95cb9a543",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "a403f3a4-d236-49b4-b951-49e19e678fa9",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "f28610a1-3f68-4dd1-bd8e-0993afce57ba",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "4ffd3f59-9add-4129-b1f2-96cbf01e0df2",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "c447310c-ab8f-4e14-9eb5-22d24b2fc624",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "60cbc1d5-1639-496a-89d4-4c1a62e674a0",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "c5a61cba-bc67-445c-9439-e7b0edd4a42a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "85ff048d-3af6-4ce7-bce9-2f3406c80818",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "735a1668-304d-4770-b743-d624c9fde93a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "8185720e-0c66-4a8e-8a84-859ab687a479",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "6019dadb-95bc-4550-85e0-678e858daeba",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "566491a4-2f9a-4574-9575-780a3a8f0102",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "e880373c-257f-4eb0-8ee1-8ba4f82de596",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "eb899199-7e30-4513-a5ae-daef320bd707",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "84a8b34f-0a26-436c-b351-e8bb95d4ee23",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "3a1e51e7-dc71-4b08-aba4-19ed96bcab67",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "85f7cb0b-30c0-43cb-a3f3-7249a36af67a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "9a133228-de65-4aa0-8aba-bc4dbdc35638",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "7b4f601f-e9ed-4e5e-8ec9-f0d9e0bdf06d",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "38e5caae-58b3-4328-83ec-648ad77252c9",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "0c641073-5a40-45d4-b51e-e74c67ec9181",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "39507db9-36b6-42ba-b282-18eab6fd47b9",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "5f8cabcd-752e-4ccf-acb1-e9d2f6e7256a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "869550cd-2542-48aa-b891-6fb3e8d8e283",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "66657e4e-1c12-4a40-aa14-1c34de937021",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "2af7b91a-9811-4af5-aad9-ef22320a75c2",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "f9f5539a-0db9-4552-a55f-e44d60e26dbc",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "b68977e1-772f-42cd-921c-11ca4bcc7daa",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "6d750770-e8d9-49d7-991d-fa5f3b8ec186",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "3b5072c8-aa61-44eb-a447-fec9d1e7c7f1",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "60e92f4c-e918-47c7-b71b-4cb3911305bc",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "2eaed9fe-9732-483b-b88b-3cd16782860a",
+      "phase": "Zero usage",
+      "phase_order": "2"
+    },
+    {
+      "source_guid": "564c8b63-6603-4161-a13b-ec3678fcd06b",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "dff69437-ee1f-473c-a70d-bda39083e5ea",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "e697a85c-9dc3-460f-86ac-2cfe6786e441",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "9e9e6d94-4475-4a9a-aa3c-bab0038e86d6",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "8a540af6-9dbe-4684-968f-79bcc74e565c",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "8a10a5db-e58b-41ab-a1a3-f928ff612fde",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "50f111ad-e7a0-4236-8288-854291423a2b",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "53335f1b-5dbd-4f15-bf02-e88f1257d88b",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "c2b32da9-811f-42fd-b2f4-622b311b570e",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "c7020ef4-82d9-46be-86a0-c6275285a8d6",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "34d1c31a-1861-4217-b275-e2a0fca05d18",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "ef10972f-e912-4875-b870-ce22b354c8d7",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "01898da4-ed0a-4bb5-9b90-d328d059e45a",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "1373a2a2-8942-4741-b722-c8ad6e45b768",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "eeb53a0a-c8ba-4aa8-8aee-56c9a2c49c42",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "6c847922-3efa-4732-8735-65368903fc67",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "dab4f536-0e85-4516-b57e-a90b446fa321",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "d13b1a59-47f4-4d1f-bd9b-e74b8a9a72d7",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "12dbbf2a-d0b1-4b88-bb54-6b998d01ec10",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "a97c2f39-aa33-4f89-9f57-e3052c243b4e",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "27d62485-6fba-4cd1-ac0c-199ccc38ac13",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "4ee4b8f1-d65b-4732-9782-bfa157638f0e",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "d0f54e36-80de-4618-b612-59d486b4d338",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "9d10a2ef-5829-4ca1-ac8f-79aaac0400e8",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "dbd1942d-ba05-4eca-8e58-b32a61c683e3",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "c02d958a-e5e0-411c-9159-321fb11638c7",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "17617a37-6a57-4bbf-9b51-631a4fb27813",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "5abf6884-e31d-46e4-b660-d8c0853367f1",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "95c03e95-cde6-411a-9144-7715d29b8be3",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "40c673da-039e-4a88-8a0f-27d88078aa1c",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "7c526b28-9741-4ccd-acd0-b7f2bec0a99f",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "cf84391b-2a42-4c38-8caa-2d8b4e56d883",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "c968d229-cc70-418a-81ef-a6bc2d64534e",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "c6669666-e534-439a-9396-2597bf257934",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "74af2397-3c35-45bb-a531-7a01d52ebfc7",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "35e5c68f-a317-459f-9571-16aa6c6a0f07",
+      "phase": "All apps with usage",
+      "phase_order": "3"
+    },
+    {
+      "source_guid": "f739a857-d944-4f0e-bf84-6fadbe6bca31",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "1e1e7b02-f8a8-41af-a187-e563c9c8ac6b",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "b4425d5b-9064-4645-8671-09b344ecaa0f",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "11573562-ad08-44a7-849b-27526ca5532f",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "b288611a-a449-462b-a63c-5af92b9ce6e6",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "8f821c25-f03d-45a8-a596-a3dc695cb562",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "127de07b-66ad-4e4f-ae57-1c76825f7bf5",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "5774c4ac-3023-452a-b56d-b9e925fd0a9d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "071618d9-e251-4798-87eb-651401b8db6e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "bdf5894a-ee9d-4fc4-8f8b-995963fea157",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6010b55a-8f01-472d-97e7-cf9187a2e429",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "fb18aa30-bb23-4a4b-aaaa-a2564d715868",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "9e21a01b-c2c8-4f8c-8fa5-d05a28c01c64",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "78cd07e0-5ac3-4e83-be73-735310345fcb",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "67fbb966-34bc-460e-b687-fbef3e5ed9d2",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "9f7ecd6d-c4d1-481d-9849-a35e34d2629a",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "80838308-eb44-4292-92ee-e203e41bb404",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "ccc5e83e-68db-47a6-a737-6c811c04da7e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "3c940e6e-f8c0-4dd9-add0-2b6b72082819",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "03254788-ce33-4a41-aa9a-1a32ff1ca598",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "3a38dc1e-41aa-4a94-9a54-058a9902d310",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "894e6e85-b57d-4ce9-8c65-e91e6b8a6b8c",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "c3686737-5cc6-4657-a66f-2946b8e4371a",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "173eaed3-8242-4725-9731-ac6339941b8e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "f095f838-e356-4efa-beb0-b8a472b24e87",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "39085126-4ae9-4a25-9aeb-8a9b64c1a364",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "ebb1e81c-aabe-4fd9-8fe1-ef4215afcd91",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "977617ae-dc80-49bd-8973-29ece0bd3e82",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "af3a17d6-bb3a-4c79-8cb3-7a4b70328a48",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "36f56c42-60b0-4357-93c1-ed5b6697f8eb",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "3549f0d9-0f84-48b8-a82e-1f8b7d524aaf",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "bb08e3f7-a672-4097-b0c2-b32389415868",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "ed47c929-dcc0-4dca-8de7-0584f02c1160",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "74ba0308-6205-429c-b2e4-9a3b11a6f444",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "bed5d94f-cad4-4dfd-9d1c-cb095a07581d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6c7ce161-2a87-4b9b-abe5-9f95fc2e6233",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "92b8e1e4-6962-4971-894f-bfaccdee6dd3",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "fb60f447-4f22-453d-b542-176bf72f4db3",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "28b73ad7-ee5a-444e-9498-9ee4d3222446",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "7cdf13a2-4aaa-43a2-a3b8-c78df98f1769",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "96af4874-2c6e-464d-8670-c60950672fbc",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "0170a0d0-92a1-4349-a3be-a1b7c5c43b4d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "7878df89-ddbd-4ce4-8ca6-43e256364fcd",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "562b72bd-51e2-4bdd-abcf-1b47160e849f",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "9e1174f2-721e-4bd1-9bd6-0ecc4b9ee4e9",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "cac2cd58-06b3-46cd-b602-ed7cccd77c93",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "78c60c2f-46d1-4cf3-bc5e-19e5a44ec66c",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6b37a4e5-dd9f-4dd7-bd86-47b9acf2a578",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "42937802-24a0-429c-b239-65f0ebaab7d1",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "8cc2f93d-ffd9-480b-883a-824534622cfa",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "a7f31536-735c-486e-988a-d9cfba2d42a7",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "4d7e9615-cfe3-4c76-bc3f-4be3cd181dca",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "c7c585dc-2695-4a63-ba5c-a4f81ac6a66d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "8e8372e8-8b46-4fac-bf2d-e86b65bfe87d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "54fba275-d465-402c-9065-72094ae111c7",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "cd7cdfc9-d3ae-4e7c-9ec5-b75766d65a90",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "06057343-26e1-42c3-b25d-ceb7befdfe45",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6647150e-d44d-4dd7-8dfe-4d994e5c142a",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6c7a9396-0b15-411f-b101-c30470a84890",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "84e58800-d6d7-4226-b288-afcd6f6a5706",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "3a026a17-ab3b-42f3-b2c6-5912b0d6237b",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "3727780f-9d26-4dfa-9db4-4df2c6859554",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "abab8d0b-24dc-41c7-81bb-f3e045552ce1",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "4d10f271-e06c-4fee-af1b-0d266b50aa61",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "be476b80-70c6-4c9c-8cca-822c4c8b9c07",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "32bd784c-cc39-4674-a67a-7047d899cf5f",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "52b56711-dc8c-419f-a1ab-f01c936a5f06",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "fb5cdb74-ea6d-46df-969d-96ccc738e42f",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "ece065a8-7c84-4ddf-9d97-5f6931f9d1bc",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "9ac9dfe3-25dd-4de2-9d8a-0b6a927e93eb",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "8bd07227-4e31-4516-b59a-abdcd144c36a",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "41edc4a0-44ee-4290-922c-39ecbe4d9c5d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "cbb7e042-0a68-48d4-a829-bb6b05d232cd",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "c456a53b-a405-4479-b42b-7935a1120812",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "de46e819-4d7f-4c5e-ac11-f4c2e13269cc",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6e5839fb-bd5b-4d7e-8d14-d915b9b7d75d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "5bc2d85d-d081-4f02-af81-c025ab96436b",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "030596ae-6042-4649-b699-1be6f76e0511",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "137604d8-988d-4219-b2f0-63e8c6e3397d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "95e12515-3335-4607-b612-b7b295d2dbf2",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "ca006c9a-0fb0-4e92-9eb3-c34dac20547d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "66bbcd9e-77a5-433e-a3d3-899599862dbc",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "b3411536-f96b-40ff-a0f0-e249ce90fc8e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "5d312a45-3a3d-4f73-9f99-9c718c706be6",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "0df56949-8d34-49c4-995b-7fc292d98991",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "0c976dab-df83-4e1b-be67-d590c18ddea1",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "78c28498-f14e-4a03-8a40-9bbd37726f8c",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "c75fbdd0-f64e-467c-b6da-feb40a3573c5",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "064b4bbf-6be9-4d51-8dba-3909dc0be78b",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "825bf53e-d0d5-440f-b41e-c33aac5584ae",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "76726d60-5328-4afc-9a2d-ff88ab88237e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "c5f68b23-e230-4dd5-9dff-0dd1fe35dd94",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "7b932266-819f-4e8c-9e55-b540251d91b8",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "9cfd6db2-4823-43c6-b39e-9be1bed4198f",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6c889758-a035-4897-a8c6-39374ebc81bb",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "590437af-e08f-4abf-aa59-6ff29a9666ec",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "24ab8261-8cca-420e-8281-c070fa6d2a1e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "61b48b1b-b168-4810-b8c4-bfe8717720a5",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "b3804796-84ae-46b1-a65e-06b038640cb8",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "e25468a2-c001-4237-9272-0ab45cac3c25",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "80ae06d8-bb5e-44d3-9415-fd49403cdb04",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "fbf51e4f-29fe-4943-8967-5e7cddb26816",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "33f3aa4c-8244-4205-82de-cb42b9e1e05f",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "0181f818-fe9b-4a4d-aab3-8afe285a850c",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "881eb487-a6c4-4023-b012-e6f157ea6620",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "58f4205f-b541-446b-9478-78652260b56f",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "1618ed81-74b2-436b-a309-3952c5fccea2",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "7e23a110-14dd-429e-8278-0fb1001bf739",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "bc32d610-78bb-4580-b5dc-de91d9b8fdfb",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "8e999db3-11ed-46e3-86a3-295a77f9353e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "33bd1009-fe6d-4879-b803-3c6c4e8b0a92",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "89476850-1632-4e88-8ea7-dd17aad330d3",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "278b2e91-2d26-4d9f-adb5-46b339af44d9",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "97986150-cd13-47e9-b790-c69c42dfe130",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "9df401b6-034d-42f8-8218-7515b1c5ba3e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "91149871-b558-4b28-9b1f-eeef044c0bae",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6878c43b-eb66-40a2-a031-5e965ea35c85",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "9b4b5d6a-4663-432d-8333-782bdbdad780",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "1f68e925-dd55-47f5-973d-cb7b2b4e1328",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "bbe5603e-418f-4570-95f3-58bef67b51c2",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "d655ccde-a0a9-47ec-b70a-fcc20df255db",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "ce10e42c-e8a0-43c4-a338-c110f0ddbd8c",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "95444ef0-5eab-4580-9580-34d16e06c85c",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "26b8d86e-f549-4fbc-8f1c-a146559a50aa",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "36f9abc3-268d-4253-82c0-09e64f0e5a83",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "2d78648d-7d29-47f0-b7b6-548ba7be2083",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "3836c2bc-0b6d-4584-85aa-5d99d7cbf5d0",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "0f9b9973-0db2-48c4-88f8-8a597b1dabbe",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "edf622ea-c970-499e-89c7-b9e2fa1cc46e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "8e907493-228b-4cf4-9c2d-285cbe2c39ef",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "6c88c2a3-c1bf-4c36-acf3-daa1310286d4",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "5baeae6a-34fc-4915-a9a5-345fb68e3aae",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "16beed48-1358-4325-b347-5c254b2c256b",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "50d7f4a6-9f26-45c5-9548-84056da3bb5d",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "ff9c55bf-6d9d-4e38-8e30-424b7fef4ac9",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "bd3d99fb-76d8-421b-8245-38fa75472ab8",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "cdf4f48a-a895-43c2-b318-eea4f40769d4",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "5f89fb76-7b08-4351-93d1-6c4c01cd3eee",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "1c4a03bf-df2b-469c-9663-5408cf06fa05",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "9330d5d3-08c7-4d47-8d12-f328e76cf813",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "06d047d3-edb8-4505-85a6-98c727817f6e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "375a01a0-c485-4574-95a5-aa32b2ae9c09",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "7e456a56-b4ea-4090-801a-470417c2b33e",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "97e5de2c-3284-48fb-989b-d630c00e216c",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "09d41e7f-149c-44ba-b4f0-228348a23d47",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "e40e5ce6-9839-4147-9179-10c1a1781aa7",
+      "phase": "Static apps",
+      "phase_order": "4"
+    },
+    {
+      "source_guid": "5b4d68a5-7330-45cd-a505-42a9e7b47259",
+      "phase": "Static apps",
+      "phase_order": "4"
+    }
+  ]
+}

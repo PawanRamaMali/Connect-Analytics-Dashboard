@@ -15,8 +15,11 @@
 # ---------------------------------------------------------------------------
 
 args <- commandArgs(trailingOnly = TRUE)
+with_names <- "--with-names" %in% args
+args <- args[args != "--with-names"]
 if (!length(args)) {
-  stop("Usage: Rscript tools/import_tracker.R <tracker.xlsx> [out.csv]", call. = FALSE)
+  stop("Usage: Rscript tools/import_tracker.R <tracker.xlsx> [out.csv] [--with-names]",
+       call. = FALSE)
 }
 infile <- args[1]
 outfile <- if (length(args) > 1) args[2] else file.path("data", "scope_baseline.csv")
@@ -104,6 +107,51 @@ bad <- sum(!grepl("^[0-9a-fA-F-]{36}$", baseline$source_guid))
 if (bad) {
   message(sprintf("  WARNING: %d GUIDs are not the expected 36-character form", bad))
 }
+# Also write an identifier-only companion. It carries no names, owners or
+# addresses - just opaque GUIDs and the phase each one belongs to - so it can
+# be committed and shipped in a deployment bundle. Without it a deployed app
+# has no scope at all and silently falls back to reporting the catalog, which
+# is exactly the count that hides deleted applications.
+idfile <- file.path(dirname(outfile), "scope_app_ids.json")
+# --with-names also writes the application name, which makes a deleted
+# application readable in the dashboard instead of a bare GUID, at the cost
+# of putting internal application names in a committed file. Owners,
+# addresses and outreach are never written here either way.
+ids <- lapply(seq_len(nrow(baseline)), function(i) {
+  row <- list(source_guid = baseline$source_guid[i],
+              phase = baseline$phase[i],
+              phase_order = baseline$phase_order[i])
+  if (with_names) row$app_name <- baseline$app_name[i]
+  row
+})
+jsonlite::write_json(
+  list(description = paste("Migration scope: every application the review is accountable for.",
+                           if (with_names)
+                             "Identifiers and application names - no owners or addresses."
+                           else "Identifiers only - no names, owners or addresses."),
+       generated_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+       count = nrow(baseline),
+       applications = ids),
+  idfile, auto_unbox = TRUE, pretty = TRUE)
+
 message("")
-message("This file holds real application names, owners and e-mail addresses.")
+message(sprintf("Identifier list written to %s (%d applications)",
+                normalizePath(idfile, winslash = "/"), nrow(baseline)))
+message(if (with_names) "  Includes application names. No owners or addresses."
+        else "  GUIDs and phases only. Re-run with --with-names to include application names.")
+message("")
+if (with_names) {
+  # Application names are not reliably neutral. Teams name content after
+  # systems, vendors, protocols and sometimes people, and a name carrying an
+  # address or an organisation is not something to commit by accident.
+  risky <- unique(baseline$app_name[grepl("@", baseline$app_name)])
+  message("")
+  message("  Check before committing: application names are written into this file.")
+  if (length(risky)) {
+    message(sprintf("  %d of them contain an at-sign, for example: %s",
+                    length(risky), paste(utils::head(risky, 3), collapse = ", ")))
+  }
+  message("  Re-run without --with-names for GUIDs and phases only.")
+}
+message(sprintf("%s holds real application names, owners and e-mail addresses.", basename(outfile)))
 message("It is ignored by git by default; keep it that way unless your team decides otherwise.")

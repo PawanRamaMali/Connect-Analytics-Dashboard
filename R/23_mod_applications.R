@@ -218,7 +218,17 @@ write_workbook <- function(file, state, applications) {
   wb <- openxlsx::createWorkbook()
   header <- openxlsx::createStyle(fgFill = "#163A59", fontColour = "#FFFFFF",
                                   textDecoration = "bold", valign = "center")
-  sheets <- list(Readme = notes, Summary = summary, Applications = applications,
+  # The per-phase rollup is the table people copy out of the front page, so
+  # it belongs in the report rather than only on screen.
+  by_phase <- tryCatch(phase_summary(state$filtered()), error = function(e) data.frame())
+  missing <- tryCatch({
+    g <- state$filtered()
+    g[!as_lgl(g$on_platform), intersect(c("guid", "display_name", "phase", "owner_label",
+                                          "migration_status", "status_source"), names(g)),
+      drop = FALSE]
+  }, error = function(e) data.frame())
+  sheets <- list(Readme = notes, Summary = summary, `By phase` = by_phase,
+                 Applications = applications, `Not on the platform` = missing,
                  `Usage by day` = daily, Register = inv$register,
                  `Progress history` = state$history(), `Fetch log` = inv$log)
   for (nm in names(sheets)) {

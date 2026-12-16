@@ -8,7 +8,7 @@ It is the interactive counterpart to the one-shot inventory and contact scripts 
 
 | Tab | What it answers |
 |---|---|
-| **Overview** | How far the migration has got, what the backlog looks like, which owners it sits with, and — once there are two snapshots — how progress is moving over time |
+| **Overview** | Scope size, decisions, outreach and the per-phase split, plus a report download; and — once there are two snapshots — how progress is moving over time |
 | **Usage** | Activity over time for the applications in scope, how much recorded traffic rides on each status, which applications are busiest, and which are quiet *and* undecided |
 | **Applications** | Every application with its status, the source that decided it, a 12-week sparkline, and a full detail panel per row |
 | **Decisions** | Record or change a decision; see the whole decision register |
@@ -39,7 +39,7 @@ Rscript -e 'shiny::runApp(".", launch.browser = TRUE)'
 |---|---|---|---|
 | `CONNECT_SERVER` | yes | — | Base URL of the Connect server: scheme and host only |
 | `CONNECT_API_KEY` | yes | — | **Administrator** API key. Used for GET requests only |
-| `CONNECT_BASELINE_PATH` | no | `data/scope_baseline.csv` | The agreed scope. Set to `none` to report only what the catalog returns |
+| `CONNECT_BASELINE_PATH` | no | `data/scope_baseline.csv` | The agreed scope; falls back to `data/scope_app_ids.json`. Set to `none` to report only what the catalog returns |
 | `CONNECT_BASELINE_PIN` | no | — | Keep the scope baseline in a pin instead of a CSV |
 | `CONNECT_SNAPSHOT_PIN` | no | — | Pin name for the estate snapshot. Turns on fast loading and the progress-over-time chart |
 | `CONNECT_PIN_BOARD_PATH` | no | — | Use a local folder board instead of pinning to the Connect server |
@@ -73,11 +73,22 @@ The catalog is not the scope. Content gets deleted while a review is running, an
 | Baseline only | The GUID was not found. Reported as **Deleted**, still counted |
 | Catalog only | Content created since the baseline was drawn up, shown as "Not in the baseline" |
 
-Convert a tracker workbook into the baseline file:
+The scope can live in either of two files, and which one is present usually depends on where the app is running:
+
+| File | Holds | Committed? |
+|---|---|---|
+| `data/scope_app_ids.json` | GUIDs and phases only | **Yes** — opaque identifiers, nothing that names a person or an application |
+| `data/scope_baseline.csv` | the whole tracker: owners, addresses, outreach | No — gitignored and excluded from the bundle |
+
+The CSV wins when both are present, because it says strictly more. The JSON is the fallback, so a **deployed** app still knows the full scope even though the CSV was deliberately left behind. Without it a deployment has no scope at all and silently reports the catalog instead, which is the count that hides deleted applications.
+
+Convert a tracker workbook into both files:
 
 ```sh
 Rscript tools/import_tracker.R ~/Downloads/Migration_Tracker.xlsx
 ```
+
+Add `--with-names` to put application names in the JSON as well, which makes a deleted application readable instead of a bare GUID. Check what that writes before committing it: application names are not reliably neutral, and the importer warns about any containing an at-sign.
 
 It reads every sheet that has a GUID column and an application name, takes the phase from the sheet name, and matches headings loosely so `Source GUID`, `source_guid` and `GUID` all work. See `data/scope_baseline.example.csv` for the shape.
 
@@ -117,6 +128,10 @@ The API can describe what an application *is*. It cannot know what the team has 
 6. **Nothing yet** — reported as **Not decided**.
 
 Every row on the Applications tab names the source that decided it, so a status is always traceable back to where it came from.
+
+### Downloading the report
+
+The Overview carries the report, because the front page is where somebody decides to send a list to an owner. Three downloads, all following the sidebar filters: the full workbook (Readme, Summary, By phase, Applications, Not on the platform, Usage by day, Register, Progress history, Fetch log), the applications as CSV, and the per-phase rollup as CSV.
 
 ### The status vocabulary
 

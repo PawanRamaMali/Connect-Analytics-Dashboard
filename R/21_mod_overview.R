@@ -12,6 +12,32 @@
 
 mod_overview_ui <- function(id) shiny::uiOutput(shiny::NS(id, "body"))
 
+# The front page is where somebody decides to send the list to an owner, so
+# the report downloads from here rather than only from the Applications tab.
+report_bar <- function(ns, d, inv) {
+  htmltools::div(
+    class = "cad-report-bar",
+    htmltools::div(
+      class = "cad-report-text",
+      htmltools::div(class = "cad-report-title", "Migration report"),
+      htmltools::div(class = "cad-report-sub", sprintf(
+        "%s across %s, as read %s. The download follows the sidebar filters.",
+        pluralise(nrow(d), "application"),
+        pluralise(length(unique(d$phase)), "phase"),
+        fmt_ago(inv$meta$fetched_at)))
+    ),
+    htmltools::div(
+      class = "cad-report-actions",
+      shiny::downloadButton(ns("report_xlsx"), "Download report",
+                            class = "btn-sm btn-primary"),
+      shiny::downloadButton(ns("report_csv"), "Applications (CSV)",
+                            class = "btn-sm btn-outline-secondary"),
+      shiny::downloadButton(ns("report_phase_csv"), "By phase (CSV)",
+                            class = "btn-sm btn-outline-secondary")
+    )
+  )
+}
+
 mod_overview_server <- function(id, state) {
   shiny::moduleServer(id, function(input, output, session) {
 
@@ -41,6 +67,7 @@ mod_overview_server <- function(id, state) {
       has_baseline <- isTRUE((inv$meta$baseline_n %||% 0L) > 0L)
 
       htmltools::tagList(
+        report_bar(session$ns, d, inv),
         state$notice_ui(),
         cad_completeness_banner(inv, cfg),
         scope_banner(inv, cfg, d),
@@ -141,7 +168,42 @@ mod_overview_server <- function(id, state) {
         cad_note("A retirement decision is not a completed retirement, and unrecorded communication is not inferred. Verify owner approval, dependencies, archiving and the source GUID before anything is removed.")
       )
     })
+
+    stamp <- function() format(Sys.time(), "%Y%m%d_%H%M%S")
+
+    output$report_xlsx <- shiny::downloadHandler(
+      filename = function() paste0("migration_report_", stamp(), ".xlsx"),
+      content = function(file) write_workbook(file, state, overview_export(state$filtered()))
+    )
+    output$report_csv <- shiny::downloadHandler(
+      filename = function() paste0("migration_applications_", stamp(), ".csv"),
+      content = function(file) {
+        utils::write.csv(overview_export(state$filtered()), file, row.names = FALSE, na = "")
+      }
+    )
+    output$report_phase_csv <- shiny::downloadHandler(
+      filename = function() paste0("migration_by_phase_", stamp(), ".csv"),
+      content = function(file) {
+        utils::write.csv(phase_summary(state$filtered()), file, row.names = FALSE, na = "")
+      }
+    )
   })
+}
+
+# The columns somebody actually wants when they send this to an owner: what it
+# is, whose it is, what was decided and whether it is still there.
+overview_export <- function(d) {
+  if (is.null(d) || !nrow(d)) return(data.frame(Note = "No applications in scope."))
+  lead <- c("guid", "display_name", "name", "phase", "migration_status", "status_source",
+            "on_platform", "in_baseline", "owner_label", "owner_email", "app_class",
+            "app_mode", "activity", "total_events", "last_activity", "days_since_deploy",
+            "decision_date", "decided_by", "decision_notes",
+            "baseline_migration_decision", "baseline_response",
+            "baseline_communication_date", "baseline_guid_match_confidence", "app_url")
+  present <- intersect(lead, names(d))
+  out <- d[, c(present, setdiff(names(d), present)), drop = FALSE]
+  out[order(match(out$phase, unique(out$phase)),
+            match(out$migration_status, STATUS_LEVELS), out$display_name), , drop = FALSE]
 }
 
 # --- pieces -----------------------------------------------------------------

@@ -1832,6 +1832,9 @@
     "data/migration_register.example.csv": {
       "checksum": "b2ade8c9797c0244f5fef9fbc5a2bc65"
     },
+    "data/scope_app_ids.json": {
+      "checksum": "8b2ea7c024c6d88a2785811fb66b6aec"
+    },
     "data/scope_baseline.example.csv": {
       "checksum": "f83e52c46629da32d4bca40f5a4369c2"
     },
@@ -1866,7 +1869,7 @@
       "checksum": "7818d239f31c5977dee6e4e47aa305d5"
     },
     "R/09_baseline.R": {
-      "checksum": "2dc7cd1e8d18ae05224e4d4b18d637c3"
+      "checksum": "9ae27d4c7a78adb24986ef8613516abc"
     },
     "R/10_viz.R": {
       "checksum": "2be28eae9cd277bf1373f45f66d165d4"
@@ -1878,13 +1881,13 @@
       "checksum": "caff36885b5a24c24cf086491dce575a"
     },
     "R/21_mod_overview.R": {
-      "checksum": "7bf31c2c8adc96782b779ed8400519b9"
+      "checksum": "554df3016ffcfe2d11e5a4bb58da54a3"
     },
     "R/22_mod_usage.R": {
       "checksum": "fe915eff7e04ed43bd239854b718337c"
     },
     "R/23_mod_applications.R": {
-      "checksum": "94b61b90dbec479173c0c56a8a5f5ff6"
+      "checksum": "b6a7b7b8b061a3a516ca34d2c0ce236b"
     },
     "R/24_mod_decisions.R": {
       "checksum": "eda30d2ee8763372bae9110e966653d2"
@@ -1895,23 +1898,14 @@
     "R/26_mod_diagnostics.R": {
       "checksum": "c3603d3a27694c618b6afaf318471c06"
     },
-    "r2.log": {
-      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
-    },
-    "r3.log": {
-      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
-    },
-    "r4.log": {
-      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
-    },
     "README.md": {
-      "checksum": "e1b99d69ef8f5ae2275225ab8aca3a93"
+      "checksum": "0e9175850a90a9e7fbb7d67378c4ede6"
     },
     "www/charts.js": {
       "checksum": "1f24a7da4a0278ec22f286b357cf72b2"
     },
     "www/dashboard.css": {
-      "checksum": "a2010bf111341b85a80e730ee64933e0"
+      "checksum": "ea969aab624ff980651cd7bc1449f7f0"
     }
   },
   "users": null

@@ -91,6 +91,62 @@ coerce_baseline <- function(d) {
   out
 }
 
+# The scope can be carried in either of two files, and which one is present
+# usually depends on where the app is running:
+#
+#   scope_app_ids.json   GUIDs and phases only. Opaque identifiers, nothing
+#                        that names a person or an application, so it is safe
+#                        to commit and to ship in a deployment bundle.
+#   scope_baseline.csv   the whole tracker, including owners, addresses and
+#                        outreach. Richer, but it stays out of the repository.
+#
+# The CSV wins when both are present, because it says strictly more. The JSON
+# is the fallback, so a deployed app still knows the full scope even when the
+# CSV was deliberately left behind.
+read_baseline_file <- function(path) {
+  if (!has_text(path) || !file.exists(path)) return(NULL)
+  if (grepl("[.]json$", path, ignore.case = TRUE)) {
+    parsed <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE),
+                       error = function(e) NULL)
+    return(baseline_from_json(parsed))
+  }
+  tryCatch(utils::read.csv(path, stringsAsFactors = FALSE, colClasses = "character",
+                           na.strings = c("NA", "")),
+           error = function(e) NULL)
+}
+
+# Accept either a bare list of GUID strings or a list of objects, wrapped in
+# an "applications" key or not. Somebody hand-writing this file should not
+# have to guess the shape.
+baseline_from_json <- function(parsed) {
+  if (is.null(parsed)) return(NULL)
+  rows <- if (is.list(parsed) && !is.null(names(parsed))) {
+    parsed$applications %||% parsed$apps %||% parsed$content %||% parsed$guids
+  } else parsed
+  if (is.null(rows) || !length(rows)) return(NULL)
+  flat <- lapply(rows, function(r) {
+    if (!is.list(r)) return(list(source_guid = as.character(r)))
+    lapply(r, function(v) if (length(v) == 1L) as.character(v) else
+      paste(as.character(v), collapse = "; "))
+  })
+  keys <- unique(unlist(lapply(flat, names), use.names = FALSE))
+  as.data.frame(stats::setNames(lapply(keys, function(k) {
+    vapply(flat, function(r) r[[k]] %||% NA_character_, character(1), USE.NAMES = FALSE)
+  }), keys), stringsAsFactors = FALSE)
+}
+
+# Where the scope actually lives, given what is on disk.
+baseline_resolve_path <- function(cfg) {
+  explicit <- cfg$baseline_path
+  if (!has_text(explicit)) return(NA_character_)
+  if (file.exists(explicit)) return(explicit)
+  # The configured path is the default and is not there: fall back to the
+  # id-only file beside it before giving up on the scope entirely.
+  alt <- file.path(dirname(explicit), "scope_app_ids.json")
+  if (file.exists(alt)) return(alt)
+  explicit
+}
+
 baseline_store <- function(cfg) {
   if (isTRUE(cfg$baseline_in_pin)) {
     name <- pin_name(cfg, cfg$baseline_pin)
@@ -105,17 +161,14 @@ baseline_store <- function(cfg) {
         coerce_baseline(res$value)
       })
   } else {
-    path <- cfg$baseline_path
+    path <- baseline_resolve_path(cfg)
     list(
-      kind = "csv", location = path,
-      describe = if (has_text(path)) sprintf("the CSV file %s", path) else "no baseline file",
-      read = function() {
-        if (!has_text(path) || !file.exists(path)) return(empty_baseline())
-        d <- tryCatch(utils::read.csv(path, stringsAsFactors = FALSE, colClasses = "character",
-                                      na.strings = c("NA", "")),
-                      error = function(e) NULL)
-        coerce_baseline(d)
-      })
+      kind = if (grepl("[.]json$", path %||% "", ignore.case = TRUE)) "json" else "csv",
+      location = path,
+      describe = if (!has_text(path)) "no baseline file"
+                 else if (!file.exists(path)) sprintf("%s (not found)", path)
+                 else sprintf("the file %s", path),
+      read = function() coerce_baseline(read_baseline_file(path)))
   }
 }
 
