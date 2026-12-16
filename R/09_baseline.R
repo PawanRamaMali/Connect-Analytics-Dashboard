@@ -157,8 +157,34 @@ baseline_store <- function(cfg) {
         board <- pin_board(cfg)
         if (!pin_try_exists(board, name)) return(empty_baseline())
         res <- pin_try_read(board, name, cfg$api_key)
-        if (!res$ok) return(empty_baseline())
+        if (!res$ok) {
+          warning(sprintf("Could not read the baseline pin: %s", res$error), call. = FALSE)
+          return(empty_baseline())
+        }
         coerce_baseline(res$value)
+      },
+      # Writing is for the importer, not the dashboard. Keeping the scope in a
+      # pin is what lets a deployed app show real application names without
+      # those names ever being committed to the repository.
+      write = function(d) {
+        d <- coerce_baseline(d)
+        board <- pin_board(cfg)
+        if (is.null(board)) {
+          stop(sprintf("No pin board available: %s",
+                       pin_board_error() %||% "the server is not configured"), call. = FALSE)
+        }
+        res <- pin_try_write(
+          board, d, name,
+          title = "Connect Analytics Dashboard - migration scope baseline",
+          description = sprintf("%d applications the migration review is accountable for.",
+                                nrow(d)),
+          metadata = list(applications = nrow(d), written_utc = iso_utc(Sys.time())),
+          key = cfg$api_key, versioned = FALSE)
+        if (!res$ok) {
+          stop(sprintf("Could not write the baseline pin '%s': %s", name, res$error),
+               call. = FALSE)
+        }
+        invisible(d)
       })
   } else {
     path <- baseline_resolve_path(cfg)
@@ -168,7 +194,9 @@ baseline_store <- function(cfg) {
       describe = if (!has_text(path)) "no baseline file"
                  else if (!file.exists(path)) sprintf("%s (not found)", path)
                  else sprintf("the file %s", path),
-      read = function() coerce_baseline(read_baseline_file(path)))
+      read = function() coerce_baseline(read_baseline_file(path)),
+      write = function(d) stop("The baseline is a file; write it with tools/import_tracker.R.",
+                               call. = FALSE))
   }
 }
 

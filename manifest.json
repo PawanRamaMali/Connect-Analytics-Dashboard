@@ -1824,7 +1824,7 @@
   },
   "files": {
     ".Renviron.example": {
-      "checksum": "b3472d30b08d151217d8ae206410114a"
+      "checksum": "113c66e4bdbb0b325e75fc9c6f6d8695"
     },
     "app.R": {
       "checksum": "f1ddcca787b880956c9f2a2413bfcb5e"
@@ -1833,7 +1833,7 @@
       "checksum": "b2ade8c9797c0244f5fef9fbc5a2bc65"
     },
     "data/scope_app_ids.json": {
-      "checksum": "8b2ea7c024c6d88a2785811fb66b6aec"
+      "checksum": "5098e06c7d027483af21783116c423c6"
     },
     "data/scope_baseline.example.csv": {
       "checksum": "f83e52c46629da32d4bca40f5a4369c2"
@@ -1869,7 +1869,7 @@
       "checksum": "7818d239f31c5977dee6e4e47aa305d5"
     },
     "R/09_baseline.R": {
-      "checksum": "9ae27d4c7a78adb24986ef8613516abc"
+      "checksum": "f168a9b13d39bbd8b1d8ec59c699a56d"
     },
     "R/10_viz.R": {
       "checksum": "2be28eae9cd277bf1373f45f66d165d4"
@@ -1899,7 +1899,7 @@
       "checksum": "c3603d3a27694c618b6afaf318471c06"
     },
     "README.md": {
-      "checksum": "0e9175850a90a9e7fbb7d67378c4ede6"
+      "checksum": "6528c4261db76ea388ad5744d9e9db0a"
     },
     "www/charts.js": {
       "checksum": "1f24a7da4a0278ec22f286b357cf72b2"

@@ -106,3 +106,11 @@ CONNECT_API_KEY=replace-with-an-administrator-api-key
 
 # Keep the baseline in a pin instead, so every container sees the same scope.
 # CONNECT_BASELINE_PIN=yourname/connect-analytics-baseline
+
+# Recommended for a deployed app: keep the scope in a pin. It is the only way
+# a deleted application can show its real name, owner and address on screen
+# while none of that is committed to the repository. Publish it with:
+#
+#   Rscript tools/import_tracker.R <tracker.xlsx> --pin
+#
+# CONNECT_BASELINE_PIN=yourname/migration-scope

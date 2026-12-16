@@ -73,14 +73,19 @@ The catalog is not the scope. Content gets deleted while a review is running, an
 | Baseline only | The GUID was not found. Reported as **Deleted**, still counted |
 | Catalog only | Content created since the baseline was drawn up, shown as "Not in the baseline" |
 
-The scope can live in either of two files, and which one is present usually depends on where the app is running:
+The scope can live in three places. Which one you use is a question of what a deployed app is allowed to see:
 
-| File | Holds | Committed? |
+| Where | Holds | Committed? |
 |---|---|---|
+| **A pin** (`CONNECT_BASELINE_PIN`) | the whole tracker: names, owners, addresses, outreach | No — it lives on the Connect server |
+| `data/scope_baseline.csv` | the same, as a local file | No — gitignored and excluded from the bundle |
 | `data/scope_app_ids.json` | GUIDs and phases only | **Yes** — opaque identifiers, nothing that names a person or an application |
-| `data/scope_baseline.csv` | the whole tracker: owners, addresses, outreach | No — gitignored and excluded from the bundle |
 
-The CSV wins when both are present, because it says strictly more. The JSON is the fallback, so a **deployed** app still knows the full scope even though the CSV was deliberately left behind. Without it a deployment has no scope at all and silently reports the catalog instead, which is the count that hides deleted applications.
+A pin wins when one is configured, then the CSV, then the JSON.
+
+**For a deployed app, use the pin.** It is the only option that gives a deleted application a real name, owner and address on screen while keeping all of that out of the repository: the data lives on the Connect server, read with the credential the dashboard already holds. The committed JSON is the fallback for when no pin is configured — it keeps the count honest, but a deleted application shows as a bare GUID because that is genuinely all it knows.
+
+Without any of the three, a deployment has no scope at all and silently reports the catalog instead, which is the count that hides deleted applications.
 
 Convert a tracker workbook into both files:
 
@@ -88,7 +93,18 @@ Convert a tracker workbook into both files:
 Rscript tools/import_tracker.R ~/Downloads/Migration_Tracker.xlsx
 ```
 
-Add `--with-names` to put application names in the JSON as well, which makes a deleted application readable instead of a bare GUID. Check what that writes before committing it: application names are not reliably neutral, and the importer warns about any containing an at-sign.
+Publish the whole thing to the pin the deployed app reads:
+
+```sh
+export CONNECT_SERVER=https://connect.example.com
+export CONNECT_API_KEY=...
+export CONNECT_BASELINE_PIN=yourname/migration-scope
+Rscript tools/import_tracker.R ~/Downloads/Migration_Tracker.xlsx --pin
+```
+
+Then set `CONNECT_BASELINE_PIN` on the deployed content and re-run the importer whenever the tracker changes.
+
+`--with-names` instead adds application names to the committed JSON. It is the weaker option: it makes deleted applications readable without a pin, but it puts internal names in the repository. Check what it writes first — application names are not reliably neutral, and the importer warns about any containing an at-sign.
 
 It reads every sheet that has a GUID column and an application name, takes the phase from the sheet name, and matches headings loosely so `Source GUID`, `source_guid` and `GUID` all work. See `data/scope_baseline.example.csv` for the shape.
 

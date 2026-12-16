@@ -17,8 +17,11 @@
 args <- commandArgs(trailingOnly = TRUE)
 with_names <- "--with-names" %in% args
 args <- args[args != "--with-names"]
+to_pin <- "--pin" %in% args
+args <- args[args != "--pin"]
 if (!length(args)) {
-  stop("Usage: Rscript tools/import_tracker.R <tracker.xlsx> [out.csv] [--with-names]",
+  stop(paste("Usage: Rscript tools/import_tracker.R <tracker.xlsx> [out.csv]",
+             "[--with-names] [--pin]"),
        call. = FALSE)
 }
 infile <- args[1]
@@ -155,3 +158,26 @@ if (with_names) {
 }
 message(sprintf("%s holds real application names, owners and e-mail addresses.", basename(outfile)))
 message("It is ignored by git by default; keep it that way unless your team decides otherwise.")
+
+# --pin publishes the whole baseline - names, owners, addresses and outreach
+# - to the pin the dashboard reads. That is how a deployed app shows real
+# application names without any of them being committed: the data lives on
+# the Connect server, under the same credential the dashboard already uses.
+if (to_pin) {
+  cfg <- app_config()
+  if (!has_text(cfg$baseline_pin)) {
+    stop("--pin needs CONNECT_BASELINE_PIN to name the pin to write to.", call. = FALSE)
+  }
+  if (!isTRUE(cfg$pins_available)) {
+    stop("--pin needs the pins package: install.packages('pins')", call. = FALSE)
+  }
+  message("")
+  message(sprintf("Writing %d applications to %s ...", nrow(baseline),
+                  pin_board_describe(cfg)))
+  baseline_store(cfg)$write(baseline)
+  back <- baseline_store(cfg)$read()
+  message(sprintf("  pin '%s' now holds %d applications (%d with an owner name).",
+                  pin_name(cfg, cfg$baseline_pin), nrow(back),
+                  sum(has_text(back$app_name))))
+  message("  Set CONNECT_BASELINE_PIN on the deployed content to read it.")
+}
