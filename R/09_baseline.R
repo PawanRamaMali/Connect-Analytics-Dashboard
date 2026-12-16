@@ -1,0 +1,282 @@
+# ---------------------------------------------------------------------------
+# Connect Analytics Dashboard - the scope baseline
+#
+# A migration has a *scope*: the agreed list of applications the review is
+# accountable for. The platform catalog is not that list. Content gets deleted
+# while the review is running, and an application that disappears from the API
+# has not been dealt with - it has stopped being counted, which is worse.
+#
+# So the dashboard tracks the union of two things:
+#
+#   the baseline   the agreed scope, with its phase and outreach history
+#   the catalog    what the platform has right now
+#
+# In both      -> a live application, enriched with its baseline record
+# Baseline only-> the GUID was not found: reported as Deleted, not dropped
+# Catalog only -> content that appeared after the baseline was drawn up
+#
+# The baseline is read from a CSV (or a pin). tools/import_tracker.R converts
+# a tracker workbook into that CSV.
+# ---------------------------------------------------------------------------
+
+BASELINE_COLUMNS <- c("source_guid", "phase", "app_name", "owner", "owner_email",
+                      "migration_decision", "response", "communication_date",
+                      "guid_match_confidence", "content_type", "execution_status",
+                      "backend_verification", "usage_recommendation", "comments",
+                      "source_url", "phase_order")
+
+PHASE_LEVELS <- c("Drafts", "Zero usage", "Active apps", "Static / API", "Not in the baseline")
+
+RESPONSE_LEVELS <- c("Replied", "No response", "Not verified", "Not contacted")
+
+empty_baseline <- function() {
+  as.data.frame(stats::setNames(
+    replicate(length(BASELINE_COLUMNS), character(0), simplify = FALSE), BASELINE_COLUMNS),
+    stringsAsFactors = FALSE)
+}
+
+# Accept a sheet exported with any reasonable spelling of the headings, so a
+# team does not have to rename columns before the dashboard will read them.
+BASELINE_ALIASES <- list(
+  source_guid = c("source_guid", "sourceguid", "source guid", "guid", "content_guid",
+                  "app_guid", "application guid"),
+  phase = c("phase", "wave", "group"),
+  app_name = c("app_name", "app name", "application", "application name", "name", "title"),
+  owner = c("owner", "owner_username", "owner username", "username"),
+  owner_email = c("owner_email", "owner email", "email"),
+  migration_decision = c("migration_decision", "migration decision", "decision", "status"),
+  response = c("response", "owner response", "reply"),
+  communication_date = c("communication_date", "communication date", "contacted",
+                         "contact date", "contact evidence date"),
+  guid_match_confidence = c("guid_match_confidence", "guid match confidence",
+                            "match confidence", "guid confidence"),
+  content_type = c("content_type", "content type", "app_mode", "app mode"),
+  execution_status = c("execution_status", "execution status"),
+  backend_verification = c("backend_verification", "backend verification"),
+  usage_recommendation = c("usage_recommendation", "usage / action recommendation",
+                           "usage/action recommendation", "recommendation"),
+  comments = c("comments", "comment", "notes"),
+  source_url = c("source_url", "source url", "url"),
+  # Written by the importer from the sheet order, so phases read in the order
+  # the team works them rather than alphabetically.
+  phase_order = c("phase_order", "phase order")
+)
+
+normalise_header <- function(x) {
+  x <- tolower(trimws(as.character(x)))
+  gsub("[^a-z0-9]+", " ", x)
+}
+
+coerce_baseline <- function(d) {
+  if (is.null(d) || !is.data.frame(d) || !nrow(d)) return(empty_baseline())
+  have <- normalise_header(names(d))
+  out <- empty_baseline()[0, , drop = FALSE]
+  out <- as.data.frame(stats::setNames(
+    replicate(length(BASELINE_COLUMNS), rep(NA_character_, nrow(d)), simplify = FALSE),
+    BASELINE_COLUMNS), stringsAsFactors = FALSE)
+  for (target in BASELINE_COLUMNS) {
+    hit <- which(have %in% normalise_header(BASELINE_ALIASES[[target]]))
+    if (length(hit)) out[[target]] <- as.character(d[[hit[1]]])
+  }
+  out$source_guid <- tolower(trimws(out$source_guid))
+  out <- out[has_text(out$source_guid), , drop = FALSE]
+  # The same application listed twice would double every count that follows.
+  out <- out[!duplicated(out$source_guid), , drop = FALSE]
+  out$phase[!has_text(out$phase)] <- "Unassigned"
+  ord <- suppressWarnings(as.integer(out$phase_order))
+  ord[is.na(ord)] <- 999L
+  out$phase_order <- as.character(ord)
+  out$response[!has_text(out$response)] <- "Not contacted"
+  rownames(out) <- NULL
+  out
+}
+
+baseline_store <- function(cfg) {
+  if (isTRUE(cfg$baseline_in_pin)) {
+    name <- pin_name(cfg, cfg$baseline_pin)
+    list(
+      kind = "pin", location = name,
+      describe = sprintf("the pin '%s'", name),
+      read = function() {
+        board <- pin_board(cfg)
+        if (!pin_try_exists(board, name)) return(empty_baseline())
+        res <- pin_try_read(board, name, cfg$api_key)
+        if (!res$ok) return(empty_baseline())
+        coerce_baseline(res$value)
+      })
+  } else {
+    path <- cfg$baseline_path
+    list(
+      kind = "csv", location = path,
+      describe = if (has_text(path)) sprintf("the CSV file %s", path) else "no baseline file",
+      read = function() {
+        if (!has_text(path) || !file.exists(path)) return(empty_baseline())
+        d <- tryCatch(utils::read.csv(path, stringsAsFactors = FALSE, colClasses = "character",
+                                      na.strings = c("NA", "")),
+                      error = function(e) NULL)
+        coerce_baseline(d)
+      })
+  }
+}
+
+# --- reconciliation ---------------------------------------------------------
+
+# Add the baseline's applications to the catalog, so a GUID that no longer
+# resolves still occupies a row rather than quietly leaving the denominator.
+reconcile_baseline <- function(catalog, baseline, log = NULL) {
+  n <- nrow(catalog)
+  blank <- function(k) rep(NA_character_, k)
+
+  if (is.null(baseline) || !nrow(baseline)) {
+    catalog$in_baseline <- rep(FALSE, n)
+    catalog$on_platform <- rep(TRUE, n)
+    catalog$phase <- rep("Not in the baseline", n)
+    for (k in setdiff(BASELINE_COLUMNS, c("source_guid", "phase"))) {
+      catalog[[paste0("baseline_", k)]] <- blank(n)
+    }
+    return(catalog)
+  }
+
+  idx <- match(catalog$guid, baseline$source_guid)
+  catalog$in_baseline <- !is.na(idx)
+  catalog$on_platform <- rep(TRUE, n)
+  catalog$phase <- ifelse(is.na(idx), "Not in the baseline", baseline$phase[idx])
+  for (k in setdiff(BASELINE_COLUMNS, c("source_guid", "phase"))) {
+    catalog[[paste0("baseline_", k)]] <- baseline[[k]][idx]
+  }
+
+  missing <- baseline[!baseline$source_guid %in% catalog$guid, , drop = FALSE]
+  if (!nrow(missing)) return(catalog)
+
+  # One row per vanished application, carrying everything the baseline knew
+  # about it and nothing invented. Usage columns stay NA: there is no content
+  # to have been used, and zero would read as "nobody opened it".
+  ghost <- catalog[0, , drop = FALSE]
+  ghost[seq_len(nrow(missing)), ] <- NA
+  ghost$guid <- missing$source_guid
+  ghost$name <- missing$app_name
+  ghost$title <- missing$app_name
+  ghost$display_name <- ifelse(has_text(missing$app_name), missing$app_name,
+                               missing$source_guid)
+  ghost$owner_username <- baseline_owner_username(missing$owner)
+  ghost$owner_email <- missing$owner_email
+  ghost$owner_label <- ifelse(has_text(ghost$owner_username), ghost$owner_username,
+                              "Unresolved owner")
+  ghost$app_mode <- missing$content_type
+  ghost$app_class <- "No longer on the platform"
+  ghost$access_scope <- "Unknown"
+  ghost$activity <- "No longer on the platform"
+  ghost$published <- FALSE
+  ghost$in_baseline <- TRUE
+  ghost$on_platform <- FALSE
+  ghost$phase <- missing$phase
+  ghost$total_events <- NA_real_
+  ghost$app_url <- missing$source_url
+  for (k in setdiff(BASELINE_COLUMNS, c("source_guid", "phase"))) {
+    ghost[[paste0("baseline_", k)]] <- missing[[k]]
+  }
+
+  if (!is.null(log)) {
+    log_fetch(log, "Scope baseline", "REVIEW", nrow(missing),
+              sprintf(paste("%d of %d baseline GUIDs were not found in the catalog.",
+                            "They are reported as Deleted rather than dropped."),
+                      nrow(missing), nrow(baseline)))
+  }
+  # bind_rows rather than rbind: it unions the columns, so a ghost carrying a
+  # field the catalog happens not to have cannot break the whole read.
+  out <- dplyr::bind_rows(catalog, ghost)
+  rownames(out) <- NULL
+  out
+}
+
+# Absence fills the gap the other sources leave. If the register, the tracker
+# or a tag already said what happened to an application, that stands: somebody
+# may have retired it on purpose and then removed it, and "Retire" says more
+# than "Deleted" does. Only an application nobody ever decided about is
+# reported as Deleted purely because it is gone.
+apply_deleted_status <- function(catalog, register = NULL) {
+  if (!nrow(catalog) || !"on_platform" %in% names(catalog)) return(catalog)
+  gone <- !as_lgl(catalog$on_platform)
+  mark <- gone & catalog$migration_status == "Not decided"
+  catalog$migration_status[mark] <- "Deleted"
+  catalog$status_source[mark] <- "Not found on the platform"
+  catalog$settled <- status_is_settled(catalog$migration_status)
+  catalog$decision_recorded <- catalog$migration_status != "Not decided"
+  catalog
+}
+
+# "Peyman Eshghi (PEshghi)" is one owner, not two. Take the parenthesised
+# account name when there is one, so rows for deleted content group with the
+# live rows for the same person instead of beside them.
+baseline_owner_username <- function(x) {
+  x <- trimws(blank_na(x))
+  out <- vapply(x, function(one) {
+    m <- regmatches(one, regexpr("[(][^()]+[)]", one))
+    if (!length(m)) return(one)
+    trimws(substr(m, 2L, nchar(m) - 1L))
+  }, character(1), USE.NAMES = FALSE)
+  out[!has_text(out)] <- NA_character_
+  out
+}
+
+# --- baseline-derived views -------------------------------------------------
+
+# Phase order comes from the baseline when it says so, and falls back to the
+# conventional names, then to whatever else turned up.
+phase_factor <- function(x, order_by = NULL) {
+  x <- as.character(x)
+  lv <- if (!is.null(order_by)) {
+    o <- suppressWarnings(as.integer(order_by))
+    o[is.na(o)] <- 999L
+    u <- unique(data.frame(phase = x, ord = o, stringsAsFactors = FALSE))
+    u <- u[order(u$ord, u$phase), , drop = FALSE]
+    unique(u$phase)
+  } else character(0)
+  lv <- unique(c(lv, PHASE_LEVELS, sort(unique(x))))
+  factor(x, levels = lv[lv %in% x])
+}
+
+response_factor <- function(x) {
+  lv <- unique(c(RESPONSE_LEVELS, sort(unique(as.character(x)))))
+  factor(as.character(x), levels = lv)
+}
+
+# The reference tracker reports outreach per phase: how many of each phase
+# have a decision, how many replied, how many were contacted at all.
+phase_summary <- function(d) {
+  if (!nrow(d)) return(data.frame())
+  phases <- phase_factor(d$phase, d$baseline_phase_order)
+  parts <- split(seq_len(nrow(d)), phases, drop = TRUE)
+  rows <- lapply(names(parts), function(ph) {
+    i <- parts[[ph]]
+    st <- d$migration_status[i]
+    empty_df(
+      Phase = ph,
+      Total = length(i),
+      Retire = sum(st == "Retire"),
+      Deleted = sum(st == "Deleted"),
+      Migrate = sum(st %in% c("Migrated", "In progress", "To migrate")),
+      Pending = sum(st == "Not decided"),
+      Other = sum(st == "On hold"),
+      Replied = sum(blank_na(d$baseline_response[i]) == "Replied"),
+      Contacted = sum(has_text(d$baseline_communication_date[i]))
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+response_summary <- function(d) {
+  if (!nrow(d)) return(data.frame())
+  r <- blank_na(d$baseline_response)
+  r[!has_text(r)] <- "Not contacted"
+  tb <- table(response_factor(r))
+  empty_df(Response = names(tb), Count = as.integer(tb))[as.integer(tb) > 0 |
+                                                          names(tb) %in% RESPONSE_LEVELS, ]
+}
+
+# "Provisional duplicate match - verify GUID" and anything like it: rows whose
+# identity is not certain, which is a data-quality figure the tracker leads on.
+guids_to_verify <- function(d) {
+  conf <- tolower(blank_na(d$baseline_guid_match_confidence))
+  sum(has_text(conf) & !grepl("direct api guid", conf, fixed = TRUE))
+}

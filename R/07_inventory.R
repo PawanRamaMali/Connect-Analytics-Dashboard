@@ -71,6 +71,9 @@ resolve_status <- function(catalog, register, cfg) {
   n <- nrow(catalog)
   if (!n) return(catalog)
   if (!"tag_status_raw" %in% names(catalog)) catalog$tag_status_raw <- rep(NA_character_, n)
+  if (!"baseline_migration_decision" %in% names(catalog)) {
+    catalog$baseline_migration_decision <- rep(NA_character_, n)
+  }
   if (!"found_on_target" %in% names(catalog)) catalog$found_on_target <- rep(FALSE, n)
 
   register <- coerce_register(register)
@@ -83,6 +86,12 @@ resolve_status <- function(catalog, register, cfg) {
   from_register <- has_text(reg_status)
   status[from_register] <- normalize_status(reg_status[from_register])
   source[from_register] <- "Decision register"
+
+  # A decision imported from the tracker counts, but anything recorded in the
+  # dashboard since then outranks it.
+  from_baseline <- is.na(status) & has_text(catalog$baseline_migration_decision)
+  status[from_baseline] <- normalize_status(catalog$baseline_migration_decision[from_baseline])
+  source[from_baseline] <- "Scope baseline"
 
   from_tag <- is.na(status) & has_text(catalog$tag_status_raw)
   status[from_tag] <- normalize_status(catalog$tag_status_raw[from_tag])
@@ -291,7 +300,25 @@ fetch_inventory <- function(cfg, progress = NULL) {
                              (has_text(src_title) & src_title %in% target$titles)
   catalog$target_match_url <- unname(target$urls[src_name])
 
-  step("Resolving migration status", 0.90)
+  catalog$app_url <- ifelse(has_text(col_or(catalog, "dashboard_url")),
+                            col_or(catalog, "dashboard_url"),
+                            paste0(cfg$server, "/connect/#/apps/", catalog$guid))
+  catalog$display_name <- ifelse(has_text(col_or(catalog, "title")), col_or(catalog, "title"),
+                          ifelse(has_text(col_or(catalog, "name")), col_or(catalog, "name"),
+                                 catalog$guid))
+
+  step("Reconciling against the scope baseline", 0.88)
+  baseline <- tryCatch(baseline_store(cfg)$read(), error = function(e) {
+    log_fetch(log, "Scope baseline", "ERROR", NA_integer_,
+              substr(conditionMessage(e), 1L, 300L))
+    empty_baseline()
+  })
+  log_fetch(log, "Scope baseline", if (nrow(baseline)) "OK" else "EMPTY", nrow(baseline),
+            if (nrow(baseline)) sprintf("Read from %s.", baseline_store(cfg)$describe)
+            else "No baseline configured; scope is whatever the catalog returns.")
+  catalog <- reconcile_baseline(catalog, baseline, log)
+
+  step("Resolving migration status", 0.92)
   store <- register_store(cfg)
   register <- tryCatch(store$read(), error = function(e) {
     log_fetch(log, "Decision register", "ERROR", NA_integer_,
@@ -299,13 +326,7 @@ fetch_inventory <- function(cfg, progress = NULL) {
     empty_register()
   })
   catalog <- resolve_status(catalog, register, cfg)
-
-  catalog$app_url <- ifelse(has_text(col_or(catalog, "dashboard_url")),
-                            col_or(catalog, "dashboard_url"),
-                            paste0(cfg$server, "/connect/#/apps/", catalog$guid))
-  catalog$display_name <- ifelse(has_text(col_or(catalog, "title")), col_or(catalog, "title"),
-                          ifelse(has_text(col_or(catalog, "name")), col_or(catalog, "name"),
-                                 catalog$guid))
+  catalog <- apply_deleted_status(catalog, register)
 
   log_unrecognised(log, "Register values",
                    register$migration_status[match(catalog$guid, register$content_guid)])
@@ -339,6 +360,11 @@ fetch_inventory <- function(cfg, progress = NULL) {
       target_version = target$version %||% NA_character_,
       register_source = store$describe,
       n_apps = nrow(catalog),
+      baseline_n = nrow(baseline),
+      baseline_source = baseline_store(cfg)$describe,
+      on_platform = sum(as_lgl(catalog$on_platform)),
+      missing_from_platform = sum(!as_lgl(catalog$on_platform)),
+      outside_baseline = if (nrow(baseline)) sum(!as_lgl(catalog$in_baseline)) else 0L,
       source = "live"
     )
   ), class = "cad_inventory")

@@ -45,6 +45,7 @@ mod_applications_server <- function(id, state) {
         Status = match(d$migration_status, STATUS_LEVELS),
         Application = d$display_name,
         Owner = d$owner_label,
+        Phase = blank_na(d$phase),
         Type = d$app_class,
         Activity = d$activity,
         Trend = seq_len(nrow(d)),
@@ -73,6 +74,7 @@ mod_applications_server <- function(id, state) {
                                 rel = "noopener noreferrer", title = d$guid[index], value)
             }),
           Owner = reactable::colDef(minWidth = 110),
+          Phase = reactable::colDef(minWidth = 110),
           Type = reactable::colDef(minWidth = 115),
           Activity = reactable::colDef(minWidth = 105),
           Trend = reactable::colDef(
@@ -107,7 +109,8 @@ mod_applications_server <- function(id, state) {
                 paste0(rep(USAGE_STREAMS, each = 3), c("_events", "_users", "_last")),
                 "identified_users", "total_events", "last_activity", "days_since_activity",
                 "found_on_target", "all_tags", "tag_status_raw", "recorded_target_url",
-                "app_url")
+                "app_url", "phase", "in_baseline", "on_platform",
+                paste0("baseline_", setdiff(BASELINE_COLUMNS, c("source_guid", "phase"))))
       present <- intersect(lead, names(d))
       d[, c(present, setdiff(names(d), present)), drop = FALSE]
     })
@@ -132,6 +135,14 @@ app_detail <- function(row, mode, target_checked, usage_ok, spark) {
   cad_detail_list(list(
     "GUID" = row$guid,
     "Name" = cad_na(col_or(row, "name")),
+    "On the platform" = if (as_lgl(row$on_platform)) "Yes" else
+      "No - the GUID was not found when the catalog was read",
+    "Phase" = cad_na(row$phase, "Not in the baseline"),
+    "Owner response" = cad_na(row$baseline_response, "not recorded"),
+    "Owner contacted" = cad_na(row$baseline_communication_date, "not recorded"),
+    "Baseline decision" = cad_na(row$baseline_migration_decision, "not recorded"),
+    "GUID match confidence" = cad_na(row$baseline_guid_match_confidence, "not recorded"),
+    "Baseline comments" = cad_na(row$baseline_comments, "none"),
     "Owner" = paste0(cad_na(row$owner_label),
                      if (has_text(row$owner_email)) paste0(" (", row$owner_email, ")") else ""),
     "Status" = cad_status_pill(row$migration_status, mode),

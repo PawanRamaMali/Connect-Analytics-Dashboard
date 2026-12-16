@@ -11,6 +11,7 @@ mod_filters_ui <- function(id) {
     shiny::uiOutput(ns("scope")),
     shiny::checkboxGroupInput(ns("status"), "Migration status", choices = STATUS_LEVELS,
                               selected = STATUS_LEVELS),
+    shiny::selectInput(ns("phase"), "Phase", choices = c("All phases" = "")),
     shiny::selectInput(ns("class"), "Content type", choices = c("All content types" = "")),
     shiny::selectInput(ns("activity"), "Recorded activity",
                        choices = c("All activity levels" = "")),
@@ -42,6 +43,7 @@ mod_filters_server <- function(id, catalog) {
                                              stats::setNames(values, values)),
                                  selected = shiny::isolate(input[[inputId]]))
       }
+      fill("phase", d$phase, "All phases")
       fill("class", d$app_class, "All content types")
       fill("activity", d$activity, "All activity levels")
       shiny::updateSelectizeInput(session, "owner",
@@ -51,6 +53,7 @@ mod_filters_server <- function(id, catalog) {
 
     shiny::observeEvent(input$reset, {
       shiny::updateCheckboxGroupInput(session, "status", selected = STATUS_LEVELS)
+      shiny::updateSelectInput(session, "phase", selected = "")
       shiny::updateSelectInput(session, "class", selected = "")
       shiny::updateSelectInput(session, "activity", selected = "")
       shiny::updateSelectizeInput(session, "owner", selected = character(0))
@@ -60,6 +63,7 @@ mod_filters_server <- function(id, catalog) {
 
     spec <- shiny::reactive(list(
       status = input$status,
+      phase = input$phase %||% "",
       class = input$class %||% "",
       activity = input$activity %||% "",
       owner = input$owner,
@@ -85,6 +89,7 @@ normalize_spec <- function(spec) {
   }
   list(
     status = as.character(spec$status %||% character(0)),
+    phase = one(spec$phase),
     class = one(spec$class),
     activity = one(spec$activity),
     owner = as.character(spec$owner %||% character(0)),
@@ -99,6 +104,7 @@ apply_filters <- function(d, spec) {
   spec <- normalize_spec(spec)
   keep <- rep(TRUE, nrow(d))
   if (length(spec$status)) keep <- keep & d$migration_status %in% spec$status
+  if (has_text(spec$phase)) keep <- keep & blank_na(d$phase) == spec$phase
   if (has_text(spec$class)) keep <- keep & d$app_class == spec$class
   if (has_text(spec$activity)) keep <- keep & d$activity == spec$activity
   if (length(spec$owner)) keep <- keep & d$owner_label %in% spec$owner
@@ -113,7 +119,7 @@ apply_filters <- function(d, spec) {
 
 filters_are_active <- function(spec) {
   spec <- normalize_spec(spec)
-  isTRUE(spec$undecided) || has_text(spec$class) || has_text(spec$activity) ||
+  isTRUE(spec$undecided) || has_text(spec$phase) || has_text(spec$class) || has_text(spec$activity) ||
     length(spec$owner) > 0 || has_text(spec$search) ||
     (length(spec$status) > 0 && length(spec$status) < length(STATUS_LEVELS))
 }

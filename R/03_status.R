@@ -9,11 +9,12 @@
 
 # Pipeline order. The segmented bar's block order, the legend and the table's
 # sort all follow this vector, so none of them can disagree.
-STATUS_LEVELS <- c("Migrated", "In progress", "To migrate", "On hold", "Retire", "Not decided")
+STATUS_LEVELS <- c("Migrated", "In progress", "To migrate", "On hold", "Retire", "Deleted",
+                   "Not decided")
 
 # A settled outcome: the work is finished, either by moving it or by agreeing
 # not to. This is what the headline progress figure measures.
-STATUS_SETTLED <- c("Migrated", "Retire")
+STATUS_SETTLED <- c("Migrated", "Retire", "Deleted")
 
 # Status colour never carries meaning on its own: every status travels with
 # this icon and its label. Light and dark steps come from a palette validated
@@ -34,6 +35,9 @@ STATUS_META <- list(
   "Retire" = list(
     icon = "✕", light = "#d03b3b", dark = "#d03b3b", ink = "#ffffff",
     hint = "Agreed not to move: decommission, archive or replace instead."),
+  "Deleted" = list(
+    icon = "⌀", light = "#6250d6", dark = "#9085e9", ink = "#ffffff",
+    hint = "Tracked in the scope baseline, but the GUID was not found when the catalog was read. It has been removed from the platform, by its owner or by an administrator."),
   "Not decided" = list(
     icon = "?", light = "#898781", dark = "#898781", ink = "#ffffff",
     hint = "No decision recorded yet. This is the backlog the review has to clear.")
@@ -73,11 +77,16 @@ STATUS_SYNONYMS <- list(
   "On hold"     = c("on hold", "on-hold", "onhold", "hold", "blocked", "paused", "deferred",
                     "waiting", "at risk", "escalated"),
   "Retire"      = c("retire", "retired", "decommission", "decommissioned", "archive",
-                    "archived", "sunset", "delete", "do not migrate", "will not migrate",
-                    "no migration", "out of scope", "no"),
+                    "archived", "sunset", "do not migrate", "will not migrate",
+                    "no migration", "out of scope", "no",
+                    "retire employee exited", "retire owner exited"),
+  "Deleted"     = c("deleted", "delete", "removed", "gone", "not found", "missing",
+                    "no longer present", "retired by user", "deleted by user",
+                    "removed from the platform"),
   "Not decided" = c("not decided", "not-decided", "undecided", "tbd", "to be decided",
                     "pending", "pending decision", "unknown", "review", "under review",
-                    "not assessed", "")
+                    "not assessed", "pending owner decision", "awaiting owner decision",
+                    "no decision", "")
 )
 
 # Collapse separators so "to_migrate", "to-migrate" and "To Migrate" agree.

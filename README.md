@@ -39,6 +39,8 @@ Rscript -e 'shiny::runApp(".", launch.browser = TRUE)'
 |---|---|---|---|
 | `CONNECT_SERVER` | yes | — | Base URL of the Connect server: scheme and host only |
 | `CONNECT_API_KEY` | yes | — | **Administrator** API key. Used for GET requests only |
+| `CONNECT_BASELINE_PATH` | no | `data/scope_baseline.csv` | The agreed scope. Set to `none` to report only what the catalog returns |
+| `CONNECT_BASELINE_PIN` | no | — | Keep the scope baseline in a pin instead of a CSV |
 | `CONNECT_SNAPSHOT_PIN` | no | — | Pin name for the estate snapshot. Turns on fast loading and the progress-over-time chart |
 | `CONNECT_PIN_BOARD_PATH` | no | — | Use a local folder board instead of pinning to the Connect server |
 | `CONNECT_SNAPSHOT_MAX_AGE_MINUTES` | no | `60` | How stale a snapshot may be before reading live. `0` always reads live |
@@ -60,6 +62,28 @@ Rscript -e 'shiny::runApp(".", launch.browser = TRUE)'
 | `CONNECT_REQUIRE_ADMIN` | no | `true` | Set `false` to allow a non-administrator key and a partial view |
 
 The Diagnostics tab lists all of these with the values actually in force. The API key appears there only as a length and a four-character suffix, so two people can confirm they are using the same credential without it being on screen.
+
+## The scope baseline
+
+The catalog is not the scope. Content gets deleted while a review is running, and an application that disappears from the API has not been dealt with — it has stopped being counted, which is worse. So the dashboard tracks the union of the agreed scope and the live catalog:
+
+| Where it appears | How it is reported |
+|---|---|
+| Baseline and catalog | A live application, enriched with its phase and outreach history |
+| Baseline only | The GUID was not found. Reported as **Deleted**, still counted |
+| Catalog only | Content created since the baseline was drawn up, shown as "Not in the baseline" |
+
+Convert a tracker workbook into the baseline file:
+
+```sh
+Rscript tools/import_tracker.R ~/Downloads/Migration_Tracker.xlsx
+```
+
+It reads every sheet that has a GUID column and an application name, takes the phase from the sheet name, and matches headings loosely so `Source GUID`, `source_guid` and `GUID` all work. See `data/scope_baseline.example.csv` for the shape.
+
+The baseline carries real application names, owners and e-mail addresses, so `data/scope_baseline.csv` is in `.gitignore` and excluded from the deployment bundle. Delete those lines if your team decides otherwise.
+
+Alongside the GUID and phase, the baseline can carry the outreach the review has already done — the decision recorded against each application, whether the owner replied, and when they were contacted. Those feed the front page directly, so the dashboard opens on the same figures as the tracker it replaces rather than starting from zero.
 
 ## Server versions
 
@@ -83,12 +107,14 @@ A short list is the one failure that looks exactly like good news, so it is neve
 
 ## How a status is decided
 
-The API can describe what an application *is*. It cannot know what the team has decided to do with it. Status is therefore resolved from four sources, and the first one with an opinion wins:
+The API can describe what an application *is*. It cannot know what the team has decided to do with it. Status is therefore resolved from six sources, and the first one with an opinion wins:
 
 1. **Decision register** — a row in the register pin or CSV. A deliberate human decision, so it outranks everything else.
-2. **Platform tag** — a Connect tag under the `CONNECT_MIGRATION_TAG_CATEGORY` category, so decisions already recorded on the platform are honoured.
-3. **Target platform** — an application with the same name or title already exists on `CONNECT_TARGET_SERVER`.
-4. **Nothing yet** — reported as **Not decided**.
+2. **Scope baseline** — the decision imported from the tracker, so a review that has already run does not start again from zero.
+3. **Platform tag** — a Connect tag under the `CONNECT_MIGRATION_TAG_CATEGORY` category, so decisions already recorded on the platform are honoured.
+4. **Target platform** — an application with the same name or title already exists on `CONNECT_TARGET_SERVER`.
+5. **Not on the platform** — in the baseline but absent from the catalog: reported as **Deleted**. It ranks last so that an application somebody deliberately retired still reads as retired rather than merely gone.
+6. **Nothing yet** — reported as **Not decided**.
 
 Every row on the Applications tab names the source that decided it, so a status is always traceable back to where it came from.
 
@@ -101,11 +127,12 @@ Every row on the Applications tab names the source that decided it, so a status 
 | **To migrate** | Agreed to move, not yet started |
 | **On hold** | Blocked or deferred: a dependency, an owner or an approval is outstanding |
 | **Retire** | Agreed not to move: decommission, archive or replace instead |
+| **Deleted** | Tracked in the baseline, but the GUID was not found: removed from the platform |
 | **Not decided** | No decision recorded yet — the backlog the review has to clear |
 
 Tags and register entries are normalised onto this vocabulary, so `migrating`, `WIP`, `to-migrate`, `decommission` and `TBD` all land where you would expect. Anything unrecognised is reported as **Not decided** and listed in the fetch log rather than being silently dropped.
 
-**Migrated** and **Retire** both count as *settled* — the work is finished either way — which is what the headline progress figure measures.
+**Migrated**, **Retire** and **Deleted** all count as *settled* — the work is finished either way — which is what the headline progress figure measures. A retirement decision is not a completed retirement, though, and the dashboard says so wherever it reports one.
 
 ## Snapshots
 
@@ -152,6 +179,7 @@ R/05_register.R                    the decision register (CSV or pin backend)
 R/06_usage.R                       usage collection, daily rollup, series
 R/07_inventory.R                   catalog, owners, tags, status resolution
 R/08_snapshot.R                    snapshot and history pins
+R/09_baseline.R                    the scope baseline and reconciliation
 
 R/10_viz.R                         figures and bar marks
 R/11_charts.R                      line chart and sparkline SVG
@@ -166,6 +194,8 @@ R/26_mod_diagnostics.R
 
 www/dashboard.css                  design tokens, light and dark
 www/charts.js                      the chart crosshair and tooltip layer
+
+tools/import_tracker.R             turn a tracker workbook into the baseline
 ```
 
 Each tab is a Shiny module taking one shared `state` object, so a tab can be added or removed without touching the others, and the filter sidebar applies to all of them through a single `apply_filters()`.

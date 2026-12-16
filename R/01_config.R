@@ -39,6 +39,10 @@ app_config <- function() {
     tag_category        = env_chr("CONNECT_MIGRATION_TAG_CATEGORY", "Migration"),
     register_path       = env_chr("CONNECT_REGISTER_PATH", file.path("data", "migration_register.csv")),
     register_pin        = env_chr("CONNECT_REGISTER_PIN"),
+    # The agreed scope: the applications the review is accountable for,
+    # whether or not the platform still has them.
+    baseline_path       = env_chr("CONNECT_BASELINE_PATH", file.path("data", "scope_baseline.csv")),
+    baseline_pin        = env_chr("CONNECT_BASELINE_PIN"),
     # --- snapshots (pins) --------------------------------------------------
     snapshot_pin        = env_chr("CONNECT_SNAPSHOT_PIN"),
     pin_board_path      = env_chr("CONNECT_PIN_BOARD_PATH"),
@@ -63,6 +67,13 @@ app_config <- function() {
   cfg$pins_available <- requireNamespace("pins", quietly = TRUE)
   cfg$snapshots_on <- has_text(cfg$snapshot_pin) && cfg$pins_available
   cfg$register_in_pin <- has_text(cfg$register_pin) && cfg$pins_available
+  # "none" turns the baseline off without having to move the file, which an
+  # empty value cannot do: an empty environment variable just means "unset",
+  # and unset falls back to the default path.
+  if (tolower(cfg$baseline_path %||% "") %in% c("none", "off", "false")) {
+    cfg$baseline_path <- NA_character_
+  }
+  cfg$baseline_in_pin <- has_text(cfg$baseline_pin) && cfg$pins_available
   cfg$problems <- config_problems(cfg)
   cfg
 }
@@ -115,6 +126,8 @@ config_display <- function(cfg) {
     c("CONNECT_MIGRATION_TAG_CATEGORY", cfg$tag_category),
     c("CONNECT_REGISTER_PATH", cfg$register_path),
     c("CONNECT_REGISTER_PIN", cfg$register_pin %||% "not set"),
+    c("CONNECT_BASELINE_PATH", cfg$baseline_path %||% "not set"),
+    c("CONNECT_BASELINE_PIN", cfg$baseline_pin %||% "not set"),
     c("CONNECT_SNAPSHOT_PIN", cfg$snapshot_pin %||% "not set"),
     c("CONNECT_PIN_BOARD_PATH", cfg$pin_board_path %||% "not set (pins go to the Connect server)"),
     c("CONNECT_SNAPSHOT_MAX_AGE_MINUTES", as.character(cfg$snapshot_max_age)),

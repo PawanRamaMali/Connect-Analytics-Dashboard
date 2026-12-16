@@ -44,3 +44,7 @@ data/migration_register.csv
 
 # Deployment records (contain server URLs and account names)
 rsconnect/
+
+# Scope baseline: real application names, owners and e-mail addresses.
+# Delete this line if your team wants the scope list under version control.
+data/scope_baseline.csv

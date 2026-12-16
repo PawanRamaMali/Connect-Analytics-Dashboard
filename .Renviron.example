@@ -91,3 +91,18 @@ CONNECT_API_KEY=replace-with-an-administrator-api-key
 # Set to false to let a non-administrator key through. The inventory is then
 # only that user's own content, so treat every total as partial.
 # CONNECT_REQUIRE_ADMIN=true
+
+# The scope baseline
+# -----------------------------------------------------------------------------
+# The agreed list of applications the review is accountable for. The dashboard
+# tracks every row in it, including GUIDs the platform no longer has - those are
+# reported as Deleted rather than quietly leaving the totals.
+#
+#   Rscript tools/import_tracker.R <tracker.xlsx>
+#
+# Set to "none" to report only what the catalog returns. An empty value does
+# not switch it off: an unset variable falls back to the default path.
+# CONNECT_BASELINE_PATH=data/scope_baseline.csv
+
+# Keep the baseline in a pin instead, so every container sees the same scope.
+# CONNECT_BASELINE_PIN=yourname/connect-analytics-baseline
