@@ -134,6 +134,7 @@ connection_detail <- function(cfg, inv) {
               if (isTRUE(inv$meta$target_complete)) "" else ", cut short")
     },
     "Decision register" = inv$meta$register_source %||% "not recorded",
+    "Scope baseline" = baseline_detail(cfg, inv),
     "Migration tag values" = if (nrow(inv$tag_values)) {
       paste(inv$tag_values$name, collapse = ", ")
     } else sprintf("No '%s' tag category on this server", cfg$tag_category)
@@ -167,4 +168,24 @@ snapshot_detail <- function(cfg, inv, state) {
       cad_note(sprintf("The board reported: %s", pin_board_error()))
     }
   )
+}
+
+# Which pins the dashboard writes for itself, and which one it only ever
+# reads, is the thing people get wrong: a configured-but-empty baseline pin
+# looks like a bug and is simply a step not yet run.
+baseline_detail <- function(cfg, inv) {
+  n <- inv$meta$baseline_n %||% 0L
+  src <- inv$meta$baseline_source %||% "not configured"
+  if (n > 0L) return(sprintf("%s from %s", pluralise(n, "application"), src))
+  if (isTRUE(cfg$baseline_in_pin)) {
+    return(htmltools::tagList(
+      htmltools::div(sprintf("%s is empty or unreadable.", src)),
+      htmltools::div(class = "cad-meta", paste(
+        "The dashboard only reads this pin; it never writes it. Publish the scope from",
+        "a machine that has the tracker: Rscript tools/import_tracker.R <tracker.xlsx> --pin"))))
+  }
+  htmltools::tagList(
+    htmltools::div(sprintf("No scope read (%s).", src)),
+    htmltools::div(class = "cad-meta",
+                   "Without a baseline the dashboard reports only what the catalog returns, so deleted applications are not counted."))
 }

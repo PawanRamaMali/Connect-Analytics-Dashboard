@@ -104,6 +104,18 @@ Rscript tools/import_tracker.R ~/Downloads/Migration_Tracker.xlsx --pin
 
 Then set `CONNECT_BASELINE_PIN` on the deployed content and re-run the importer whenever the tracker changes.
 
+Not sure whether it is set up? `Rscript tools/check_pin.R` prints who the server thinks you are, what the pin should be called, whether it exists yet and what is in it.
+
+### Which pins create themselves
+
+| Pin | Created by |
+|---|---|
+| `CONNECT_SNAPSHOT_PIN` and its `-history` companion | **The app**, on its first live read |
+| `CONNECT_REGISTER_PIN` | **The app**, the first time somebody saves a decision |
+| `CONNECT_BASELINE_PIN` | **You**, by running the importer with `--pin` |
+
+The first two are the dashboard's own working state, so it writes them itself. The scope is not: it comes from the tracker workbook, which only exists on your machine, so the dashboard only ever reads that pin and never writes it. Deploying alone will not create it, and the Diagnostics tab says so if the pin is named but empty.
+
 `--with-names` instead adds application names to the committed JSON. It is the weaker option: it makes deleted applications readable without a pin, but it puts internal names in the repository. Check what it writes first — application names are not reliably neutral, and the importer warns about any containing an at-sign.
 
 It reads every sheet that has a GUID column and an application name, takes the phase from the sheet name, and matches headings loosely so `Source GUID`, `source_guid` and `GUID` all work. See `data/scope_baseline.example.csv` for the shape.
