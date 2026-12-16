@@ -129,6 +129,44 @@ The baseline carries real application names, owners and e-mail addresses, so `da
 
 Alongside the GUID and phase, the baseline can carry the outreach the review has already done — the decision recorded against each application, whether the owner replied, and when they were contacted. Those feed the front page directly, so the dashboard opens on the same figures as the tracker it replaces rather than starting from zero.
 
+## Locking the drafts
+
+`tools/lock_drafts.R` locks every application in one phase of the scope, so visits stop and anybody who opens it sees a message instead. It is the gentlest step in a migration and the right one for the drafts phase: content nobody opens that still holds a schedule, a process slot and somebody's attention. Nothing is deleted, and the same file reverses it with `UNLOCK <- TRUE`.
+
+```r
+PHASE               <- "Drafts"   # which phase of the scope list to act on
+GUIDS               <- ""         # or paste GUIDs to act on exactly those
+SCOPE_FILE          <- file.path("data", "scope_app_ids.json")
+LOCK_MESSAGE        <- "..."      # what a visitor sees; Markdown is supported
+APPLY               <- FALSE      # FALSE prints the plan and changes nothing
+UNLOCK              <- FALSE      # TRUE clears the lock and the message again
+ONLY_NEVER_DEPLOYED <- FALSE      # TRUE ignores anything with a deployed bundle
+CONFIRM_COUNT       <- NA         # set to the number about to change
+```
+
+What Connect does with a locked item, from [its documentation](https://docs.posit.co/connect/user/content-settings/): running processes are terminated, scheduled runs are paused, new deployments and new visits are blocked, and the item drops out of search unless the search uses `is:locked` or names the GUID. A lock **pauses** a schedule rather than clearing it, so content that is to stay locked for good should have its schedule removed as well — otherwise unlocking it later starts those runs again.
+
+The guards:
+
+- A dry run is the default. It reads the current state of every GUID, prints the plan and the message, writes both to a CSV, and changes nothing.
+- The platform version is checked first. Locking arrived in Connect **2024.08.0**; on anything older the script stops rather than sending a request the server would accept and ignore.
+- Applications already locked are skipped, so a lock somebody else set, with their own message, is never overwritten.
+- `CONFIRM_COUNT` has to equal the number about to change. Left as `NA` it asks, when run interactively.
+- Every change is read back from the server, so a 2xx that changed nothing is not recorded as a success.
+- `ONLY_NEVER_DEPLOYED` narrows it to content the server itself says was never deployed. A phase is somebody's judgement; an absent bundle is the server's own record.
+
+### What to say in the message
+
+The message is the only thing the owner sees, and a locked page with no route back is how a migration earns its reputation. The default says four things, in this order: that it is **locked**, **why**, that **nothing has been deleted and it is reversible**, and **who to contact**. Markdown is supported, so a heading and a bold sentence survive.
+
+> ### This application has been locked for the platform migration
+>
+> It was identified as a draft — no recorded use over the review window — so it has been locked rather than migrated or deleted. **Nothing has been deleted, and this can be undone the same day.**
+>
+> If you still need it, reply to the migration e-mail you were sent, or contact the platform team, and it will be unlocked or moved to the new server.
+
+Avoid a deadline you cannot keep, avoid "contact your administrator" with no name attached, and avoid implying the content is gone: it is not, and saying so is what stops the escalation.
+
 ## Backing up and retiring applications
 
 `tools/retire_apps.R` is the one script here that can remove content. It backs up first and deletes second, and the two are separate runs so there is time to look at what was captured.
@@ -299,6 +337,9 @@ www/dashboard.css                  design tokens, light and dark
 www/charts.js                      the chart crosshair and tooltip layer
 
 tools/import_tracker.R             turn a tracker workbook into the baseline
+tools/lock_drafts.R                lock a phase of the scope, reversibly
+tools/retire_apps.R                back up, then delete
+tools/check_pin.R                  diagnose pin storage
 ```
 
 Each tab is a Shiny module taking one shared `state` object, so a tab can be added or removed without touching the others. `state$apps()` is the one set of applications they all report on; filtering happens inside each table, through the defaults in `cad_table()`.

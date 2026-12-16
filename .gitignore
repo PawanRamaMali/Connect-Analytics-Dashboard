@@ -51,3 +51,6 @@ data/scope_baseline.csv
 
 # Application backups taken by tools/retire_apps.R: bundles and metadata.
 backups/
+
+# What tools/lock_drafts.R planned and then did, per run.
+locks/
