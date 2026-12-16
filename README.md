@@ -87,24 +87,27 @@ A pin wins when one is configured, then the CSV, then the JSON.
 
 Without any of the three, a deployment has no scope at all and silently reports the catalog instead, which is the count that hides deleted applications.
 
-Convert a tracker workbook into both files:
+Convert a tracker workbook into both files. Everything is set in the CONFIGURATION block at the top of `tools/import_tracker.R`; there are no command-line options. Edit it, then source the file in RStudio or run `Rscript tools/import_tracker.R`.
 
-```sh
-Rscript tools/import_tracker.R ~/Downloads/Migration_Tracker.xlsx
+```r
+TRACKER_FILE          <- "~/Downloads/Migration_Tracker.xlsx"
+OUTPUT_CSV            <- file.path("data", "scope_baseline.csv")
+OUTPUT_JSON           <- file.path("data", "scope_app_ids.json")
+INCLUDE_NAMES_IN_JSON <- FALSE   # TRUE puts application names in the committed file
+WRITE_TO_PIN          <- FALSE   # TRUE publishes the whole baseline to the pin
 ```
 
-Publish the whole thing to the pin the deployed app reads:
+To publish to the pin the deployed app reads, set `WRITE_TO_PIN <- TRUE` and name the pin in the environment first:
 
 ```sh
 export CONNECT_SERVER=https://connect.example.com
 export CONNECT_API_KEY=...
 export CONNECT_BASELINE_PIN=yourname/migration-scope
-Rscript tools/import_tracker.R ~/Downloads/Migration_Tracker.xlsx --pin
 ```
 
-Then set `CONNECT_BASELINE_PIN` on the deployed content and re-run the importer whenever the tracker changes.
+Then set `CONNECT_BASELINE_PIN` on the deployed content too, and re-run the importer whenever the tracker changes.
 
-Not sure whether it is set up? `Rscript tools/check_pin.R` prints who the server thinks you are, what the pin should be called, whether it exists yet and what is in it.
+Not sure whether it is set up? Run `tools/check_pin.R`. It prints who the server thinks you are, what the pin should be called, whether it exists yet and what is in it.
 
 ### Which pins create themselves
 
@@ -112,11 +115,11 @@ Not sure whether it is set up? `Rscript tools/check_pin.R` prints who the server
 |---|---|
 | `CONNECT_SNAPSHOT_PIN` and its `-history` companion | **The app**, on its first live read |
 | `CONNECT_REGISTER_PIN` | **The app**, the first time somebody saves a decision |
-| `CONNECT_BASELINE_PIN` | **You**, by running the importer with `--pin` |
+| `CONNECT_BASELINE_PIN` | **You**, by running the importer with `WRITE_TO_PIN <- TRUE` |
 
 The first two are the dashboard's own working state, so it writes them itself. The scope is not: it comes from the tracker workbook, which only exists on your machine, so the dashboard only ever reads that pin and never writes it. Deploying alone will not create it, and the Diagnostics tab says so if the pin is named but empty.
 
-`--with-names` instead adds application names to the committed JSON. It is the weaker option: it makes deleted applications readable without a pin, but it puts internal names in the repository. Check what it writes first — application names are not reliably neutral, and the importer warns about any containing an at-sign.
+`INCLUDE_NAMES_IN_JSON <- TRUE` is the weaker alternative: it makes deleted applications readable without a pin, but it puts internal application names in the repository. Check what it writes first — names are not reliably neutral, and the importer warns about any containing an at-sign.
 
 It reads every sheet that has a GUID column and an application name, takes the phase from the sheet name, and matches headings loosely so `Source GUID`, `source_guid` and `GUID` all work. See `data/scope_baseline.example.csv` for the shape.
 
@@ -128,29 +131,30 @@ Alongside the GUID and phase, the baseline can carry the outreach the review has
 
 `tools/retire_apps.R` is the one script here that can remove content. It backs up first and deletes second, and the two are separate runs so there is time to look at what was captured.
 
-```sh
-# paste GUIDs and press Ctrl-D (Ctrl-Z then Enter on Windows)
-Rscript tools/retire_apps.R
+Everything is set in the CONFIGURATION block at the top of the file; there are no command-line options. Edit it, then source the file in RStudio or run `Rscript tools/retire_apps.R`.
 
-# or from a file, or inline
-Rscript tools/retire_apps.R guids.txt
-Rscript tools/retire_apps.R --guids "abc...,def..."
-
-# once you have reviewed the backup, delete what it captured
-Rscript tools/retire_apps.R guids.txt --delete
+```r
+GUIDS <- "
+3c9ab5c8-9438-4104-b144-db75617f2c4f
+https://connect.example.com/connect/#/apps/c5cf1972-7bb3-479b-8791-76aba7633837
+"
+BACKUP_DIR          <- file.path("backups", format(Sys.time(), "%Y%m%d_%H%M%S"))
+DELETE_AFTER_BACKUP <- FALSE   # TRUE only once you have reviewed the backup
+CONFIRM_DELETE      <- NA      # set to the number of applications to delete
+ALLOW_NO_BUNDLE     <- FALSE   # TRUE to delete content that was never deployed
 ```
 
-Paste whatever you have: bare GUIDs, full content URLs, commas or newlines between them, `#` comments and blank lines. Anything that is not a GUID is ignored.
+Paste whatever you have into `GUIDS`: bare GUIDs, full content URLs, commas or newlines between them, `#` comments and blank lines. Anything that is not a GUID is ignored.
 
 Each application gets a folder holding the deployed `bundle.tar.gz`, a `metadata.json` with the content record, bundle list, permissions, tags, owner and environment variable **names**, and a `checksum.txt` with the size and SHA-256. A `backup_index.csv` records every application, whether it backed up, and later whether it was deleted.
 
 The guards, in order:
 
-- Backing up is the default. Nothing is deleted without `--delete`.
+- Backing up is the default. Nothing is deleted unless `DELETE_AFTER_BACKUP` is `TRUE`.
 - An application is only deletable if its bundle downloaded and verified **in that same run**.
-- Deleting asks you to type the number of applications, and refuses on any other answer. For an unattended run, `--confirm-delete=<n>` has to match exactly.
+- `CONFIRM_DELETE` has to equal the number of applications about to go, which makes you count them first. Left as `NA` it asks, when run interactively.
 - After each delete the server is asked whether the content is really gone, so a dropped connection is not recorded as a failure and a 2xx that changed nothing is not recorded as a success.
-- Content that was never deployed has no bundle to capture. It is skipped unless you pass `--allow-no-bundle`, which deletes it on the strength of its metadata alone.
+- Content that was never deployed has no bundle to capture. It is skipped unless `ALLOW_NO_BUNDLE` is `TRUE`, which deletes it on the strength of its metadata alone.
 
 Two things the backup does not give you. Environment variable **values** are never read, so restoring means setting them again. And restoring is a redeployment: the content comes back with a new GUID and a new URL, not the old one.
 

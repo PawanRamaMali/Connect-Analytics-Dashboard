@@ -1833,7 +1833,7 @@
       "checksum": "b2ade8c9797c0244f5fef9fbc5a2bc65"
     },
     "data/scope_app_ids.json": {
-      "checksum": "5098e06c7d027483af21783116c423c6"
+      "checksum": "4388a9c3f7e4832dc20747270e430ee8"
     },
     "data/scope_baseline.example.csv": {
       "checksum": "f83e52c46629da32d4bca40f5a4369c2"
@@ -1899,7 +1899,7 @@
       "checksum": "ce77d64977a5c665c6f5b8a82dd37b95"
     },
     "README.md": {
-      "checksum": "acf93ff5ec4d6ede963aeee48d936765"
+      "checksum": "01fea915d3cb91eb57dd13edec73fd49"
     },
     "www/charts.js": {
       "checksum": "1f24a7da4a0278ec22f286b357cf72b2"
