@@ -48,3 +48,6 @@ rsconnect/
 # Scope baseline: real application names, owners and e-mail addresses.
 # Delete this line if your team wants the scope list under version control.
 data/scope_baseline.csv
+
+# Application backups taken by tools/retire_apps.R: bundles and metadata.
+backups/

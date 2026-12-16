@@ -124,6 +124,38 @@ The baseline carries real application names, owners and e-mail addresses, so `da
 
 Alongside the GUID and phase, the baseline can carry the outreach the review has already done — the decision recorded against each application, whether the owner replied, and when they were contacted. Those feed the front page directly, so the dashboard opens on the same figures as the tracker it replaces rather than starting from zero.
 
+## Backing up and retiring applications
+
+`tools/retire_apps.R` is the one script here that can remove content. It backs up first and deletes second, and the two are separate runs so there is time to look at what was captured.
+
+```sh
+# paste GUIDs and press Ctrl-D (Ctrl-Z then Enter on Windows)
+Rscript tools/retire_apps.R
+
+# or from a file, or inline
+Rscript tools/retire_apps.R guids.txt
+Rscript tools/retire_apps.R --guids "abc...,def..."
+
+# once you have reviewed the backup, delete what it captured
+Rscript tools/retire_apps.R guids.txt --delete
+```
+
+Paste whatever you have: bare GUIDs, full content URLs, commas or newlines between them, `#` comments and blank lines. Anything that is not a GUID is ignored.
+
+Each application gets a folder holding the deployed `bundle.tar.gz`, a `metadata.json` with the content record, bundle list, permissions, tags, owner and environment variable **names**, and a `checksum.txt` with the size and SHA-256. A `backup_index.csv` records every application, whether it backed up, and later whether it was deleted.
+
+The guards, in order:
+
+- Backing up is the default. Nothing is deleted without `--delete`.
+- An application is only deletable if its bundle downloaded and verified **in that same run**.
+- Deleting asks you to type the number of applications, and refuses on any other answer. For an unattended run, `--confirm-delete=<n>` has to match exactly.
+- After each delete the server is asked whether the content is really gone, so a dropped connection is not recorded as a failure and a 2xx that changed nothing is not recorded as a success.
+- Content that was never deployed has no bundle to capture. It is skipped unless you pass `--allow-no-bundle`, which deletes it on the strength of its metadata alone.
+
+Two things the backup does not give you. Environment variable **values** are never read, so restoring means setting them again. And restoring is a redeployment: the content comes back with a new GUID and a new URL, not the old one.
+
+Record the removals in the decision register afterwards, so the dashboard shows them as retired rather than merely missing.
+
 ## Server versions
 
 Connect's API has changed across releases, and a migration usually means pointing this at two servers several versions apart. The dashboard reads `/v1/server_settings` first and adapts, rather than assuming one shape:
