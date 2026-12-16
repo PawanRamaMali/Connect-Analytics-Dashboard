@@ -30,7 +30,7 @@ mod_usage_server <- function(id, state) {
     series <- shiny::reactive({
       inv <- state$inventory()
       shiny::req(inv)
-      usage_series(inv$usage_daily, state$filtered()$guid,
+      usage_series(inv$usage_daily, state$apps()$guid,
                    from = inv$meta$window_start, to = inv$meta$fetched_at,
                    bucket = bucket())
     })
@@ -39,12 +39,12 @@ mod_usage_server <- function(id, state) {
       gate <- state$gate()
       if (!is.null(gate)) return(gate)
       inv <- state$inventory()
-      d <- state$filtered()
+      d <- state$apps()
       mode <- state$mode()
       cfg <- state$cfg
 
       if (!isTRUE(inv$meta$usage_ok)) return(usage_unavailable_banner(cfg))
-      if (!nrow(d)) return(no_matches_banner())
+      if (!nrow(d)) return(empty_scope_banner())
 
       total_events <- sum(as_num0(d$total_events))
       # Which streams this server reports is a property of its version, so
@@ -133,7 +133,7 @@ mod_usage_server <- function(id, state) {
     output$download <- shiny::downloadHandler(
       filename = function() paste0("connect_analytics_usage_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".csv"),
       content = function(file) {
-        d <- state$filtered()
+        d <- state$apps()
         cols <- intersect(c("guid", "display_name", "owner_label", "migration_status",
                             "app_class", "activity",
                             paste0(rep(USAGE_STREAMS, each = 2), c("_events", "_users")),

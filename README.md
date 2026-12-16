@@ -8,7 +8,8 @@ It is the interactive counterpart to the one-shot inventory and contact scripts 
 
 | Tab | What it answers |
 |---|---|
-| **Overview** | Scope size, decisions, outreach and the per-phase split, plus a report download; and — once there are two snapshots — how progress is moving over time |
+| **Phases** | The landing page: the phase table the tracker leads on, then one sub-tab per phase listing its applications with address, owner and status, plus the report downloads |
+| **Overview** | Scope size, decisions taken, outreach, where the undecided backlog sits; and — once there are two snapshots — how progress is moving over time |
 | **Usage** | Activity over time for the applications in scope, how much recorded traffic rides on each status, which applications are busiest, and which are quiet *and* undecided |
 | **Applications** | Every application with its status, the source that decided it, a 12-week sparkline, and a full detail panel per row |
 | **Decisions** | Record or change a decision; see the whole decision register |
@@ -178,7 +179,7 @@ Two details worth knowing, because both are easy to get wrong:
 
 ### When a view is incomplete
 
-A short list is the one failure that looks exactly like good news, so it is never left in a log. If the content list or the usage window was cut short, a banner appears at the top of the Overview and Usage tabs naming the setting to raise. Counts are always of what was read, and a failed call is reported as unknown rather than as zero.
+A short list is the one failure that looks exactly like good news, so it is never left in a log. If the content list or the usage window was cut short, a banner appears at the top of the Phases and Usage tabs naming the setting to raise. Counts are always of what was read, and a failed call is reported as unknown rather than as zero.
 
 ## How a status is decided
 
@@ -195,11 +196,19 @@ Every row on the Applications tab names the source that decided it, so a status 
 
 ### The front page
 
-The Overview opens on the scope: how many applications the review is accountable for, what has been decided, how far the outreach got, and the per-phase split. Beneath that, one tab per phase lists the applications in it with its address, its owner and where its decision stands, so the page can be worked from directly rather than only read. An application the platform no longer has keeps its row in its phase; it is named rather than linked, because a link to removed content would only 404.
+Phases opens on the table the tracker leads on: every phase of the review, split by decision and by how far the owner conversation got. Beneath it, one sub-tab per phase lists the applications in that phase with its address, its owner and where its decision stands, so the page can be worked from directly rather than only read. An application the platform no longer has keeps its row in its phase; it is named rather than linked, because a link to removed content would only 404.
+
+The Overview is the shape of the whole estate rather than a working list: progress against the scope, the status split, who holds what, where the backlog sits, and the trend across snapshots.
+
+### Filtering
+
+There is no filter panel. Every table filters itself: a row of boxes under the column headings narrows that table, and a search box above it looks across all of its columns at once. A filter applies to the table it is in and to nothing else, so no figure elsewhere on the page is quietly re-scoped by something typed in a corner.
+
+Two columns read differently. A **Status** filter matches the status name even though the column sorts by pipeline order rather than alphabetically, so typing `retire` finds the retirements. A **number** filter reads as a threshold: `500` means 500 or more, and `>`, `<`, `<=` or `=` in front of it says which way.
 
 ### Downloading the report
 
-The Overview carries the report, because the front page is where somebody decides to send a list to an owner. Three downloads, all following the sidebar filters: the full workbook (Readme, Summary, By phase, Applications, Not on the platform, Usage by day, Register, Progress history, Fetch log), the applications as CSV, and the per-phase rollup as CSV.
+Phases carries the report, because the front page is where somebody decides to send a list to an owner. Three downloads, each covering the whole scope rather than whatever a table is currently filtered to: the full workbook (Readme, Summary, By phase, Applications, Not on the platform, Usage by day, Register, Progress history, Fetch log), the applications as CSV, and the per-phase rollup as CSV.
 
 ### The status vocabulary
 
@@ -266,9 +275,10 @@ R/09_baseline.R                    the scope baseline and reconciliation
 
 R/10_viz.R                         figures and bar marks
 R/11_charts.R                      line chart and sparkline SVG
+R/12_table.R                       the table defaults and the column filters
 
-R/20_mod_filters.R                 the shared filter sidebar
-R/21_mod_overview.R                one Shiny module per tab
+R/20_mod_phases.R                  one Shiny module per tab
+R/21_mod_overview.R
 R/22_mod_usage.R
 R/23_mod_applications.R
 R/24_mod_decisions.R
@@ -281,7 +291,7 @@ www/charts.js                      the chart crosshair and tooltip layer
 tools/import_tracker.R             turn a tracker workbook into the baseline
 ```
 
-Each tab is a Shiny module taking one shared `state` object, so a tab can be added or removed without touching the others, and the filter sidebar applies to all of them through a single `apply_filters()`.
+Each tab is a Shiny module taking one shared `state` object, so a tab can be added or removed without touching the others. `state$apps()` is the one set of applications they all report on; filtering happens inside each table, through the defaults in `cad_table()`.
 
 ## Notes on the charts
 

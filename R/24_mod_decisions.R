@@ -33,7 +33,7 @@ mod_decisions_server <- function(id, state) {
         ),
         cad_section(
           "Decision register",
-          sprintf("%s recorded in %s. An application missing from the register falls back to a platform tag, then to target-server detection, then to 'Not decided'.",
+          sprintf("%s recorded in %s. Filter any column to find one. An application missing from the register falls back to a platform tag, then to target-server detection, then to 'Not decided'.",
                   pluralise(nrow(reg), "decision"), state$register_store$describe),
           aside = shiny::downloadButton(ns("download"), "Download register",
                                         class = "btn-sm btn-outline-secondary"),
@@ -44,8 +44,8 @@ mod_decisions_server <- function(id, state) {
 
     # The picker holds the whole catalog, so it is fed from the server rather
     # than rendered into the page.
-    shiny::observeEvent(state$all(), {
-      d <- state$all()
+    shiny::observeEvent(state$apps(), {
+      d <- state$apps()
       shiny::req(d)
       shiny::updateSelectizeInput(
         session, "app",
@@ -57,7 +57,7 @@ mod_decisions_server <- function(id, state) {
     chosen <- shiny::reactive({
       g <- input$app
       if (!has_text(g %||% "")) return(NULL)
-      d <- state$all()
+      d <- state$apps()
       row <- d[d$guid == g, , drop = FALSE]
       if (!nrow(row)) NULL else row
     })
@@ -158,12 +158,13 @@ mod_decisions_server <- function(id, state) {
         stringsAsFactors = FALSE, check.names = FALSE
       )
       mode <- state$mode()
-      reactable::reactable(
-        show, defaultPageSize = 10, compact = TRUE, borderless = TRUE, highlight = TRUE,
-        searchable = nrow(show) > 10,
+      cad_table(
+        show, page_size = 25L,
         defaultSorted = list(`Decided on` = "desc"),
         columns = list(
           Application = reactable::colDef(minWidth = 160),
+          # The register stores the status as text, so this column needs no
+          # rank behind it and filters on what it shows.
           Status = reactable::colDef(width = 134,
                                      cell = function(v) cad_status_pill(v, mode)),
           `Decided on` = reactable::colDef(width = 110),

@@ -72,18 +72,17 @@ mod_diagnostics_server <- function(id, state) {
     shiny::observeEvent(input$refresh_live, state$refresh(force_live = TRUE))
 
     output$config <- reactable::renderReactable({
-      reactable::reactable(config_display(cfg), compact = TRUE, borderless = TRUE,
-                           defaultPageSize = 20, searchable = TRUE,
-                           columns = list(
-                             Setting = reactable::colDef(minWidth = 210, class = "cad-mono"),
-                             Value = reactable::colDef(minWidth = 230)))
+      cad_table(config_display(cfg), page_size = 25L,
+                columns = list(
+                  Setting = reactable::colDef(minWidth = 210, class = "cad-mono"),
+                  Value = reactable::colDef(minWidth = 230)))
     })
 
     output$log <- reactable::renderReactable({
       inv <- state$inventory()
       if (is.null(inv)) return(reactable::reactable(data.frame(Message = "Nothing read yet.")))
-      reactable::reactable(
-        inv$log, compact = TRUE, borderless = TRUE, defaultPageSize = 14,
+      cad_table(
+        inv$log, page_size = 25L,
         columns = list(
           section = reactable::colDef(name = "Section", minWidth = 180),
           status = reactable::colDef(
@@ -182,7 +181,8 @@ baseline_detail <- function(cfg, inv) {
       htmltools::div(sprintf("%s is empty or unreadable.", src)),
       htmltools::div(class = "cad-meta", paste(
         "The dashboard only reads this pin; it never writes it. Publish the scope from",
-        "a machine that has the tracker: Rscript tools/import_tracker.R <tracker.xlsx> --pin"))))
+        "a machine that has the tracker: set WRITE_TO_PIN <- TRUE in tools/import_tracker.R",
+        "and run it."))))
   }
   htmltools::tagList(
     htmltools::div(sprintf("No scope read (%s).", src)),

@@ -13,7 +13,7 @@ mod_owners_server <- function(id, state) {
     ns <- session$ns
 
     summary <- shiny::reactive({
-      d <- state$filtered()
+      d <- state$apps()
       shiny::req(!is.null(d))
       owner_rollup(d)
     })
@@ -21,8 +21,8 @@ mod_owners_server <- function(id, state) {
     output$body <- shiny::renderUI({
       gate <- state$gate()
       if (!is.null(gate)) return(gate)
-      d <- state$filtered()
-      if (!nrow(d)) return(no_matches_banner())
+      d <- state$apps()
+      if (!nrow(d)) return(empty_scope_banner())
       s <- summary()
       mode <- state$mode()
       with_backlog <- sum(s$`Not decided` > 0)
@@ -54,7 +54,7 @@ mod_owners_server <- function(id, state) {
         ),
         cad_section(
           "Every owner",
-          "Ordered by undecided backlog, then by estate size. E-mail comes from the platform's own user directory.",
+          "Ordered by undecided backlog, then by estate size. Filter a count column with a threshold such as 5 or >10. E-mail comes from the platform's own user directory.",
           aside = shiny::downloadButton(ns("csv"), "CSV", class = "btn-sm btn-outline-secondary"),
           htmltools::div(class = "cad-table-wrap", reactable::reactableOutput(ns("table")))
         )
@@ -64,28 +64,30 @@ mod_owners_server <- function(id, state) {
     output$table <- reactable::renderReactable({
       s <- summary()
       if (!nrow(s)) {
-        return(reactable::reactable(
-          data.frame(Message = "No applications match the current filters.")))
+        return(reactable::reactable(data.frame(Message = "No applications in scope.")))
       }
       usage_ok <- isTRUE(state$inventory()$meta$usage_ok)
-      count_col <- function(name) reactable::colDef(name = name, width = 92, align = "right")
-      reactable::reactable(
-        s, defaultPageSize = 15, compact = TRUE, borderless = TRUE, highlight = TRUE,
-        searchable = nrow(s) > 12,
+      count_col <- function(name) reactable::colDef(name = name, width = 96, align = "right",
+                                                    filterMethod = cad_number_filter())
+      cad_table(
+        s, page_size = 25L,
         defaultSorted = list(`Not decided` = "desc"),
         columns = list(
-          Owner = reactable::colDef(minWidth = 120, width = 132),
-          Email = reactable::colDef(width = 190, cell = function(v) cad_na(v, "--")),
-          Applications = reactable::colDef(width = 104, align = "right"),
+          Owner = reactable::colDef(minWidth = 120, width = 150),
+          Email = reactable::colDef(width = 200, cell = function(v) cad_na(v, "--")),
+          Applications = reactable::colDef(width = 118, align = "right",
+                                           filterMethod = cad_number_filter()),
           Migrated = count_col("Migrated"),
           `In progress` = count_col("In progress"),
           `To migrate` = count_col("To migrate"),
           `On hold` = count_col("On hold"),
           Retire = count_col("Retire"),
+          Deleted = count_col("Deleted"),
           `Not decided` = count_col("Not decided"),
           Active = count_col("Active"),
           Events = reactable::colDef(
-            name = "Events", width = 96, align = "right",
+            name = "Events", width = 100, align = "right",
+            filterMethod = cad_number_filter(),
             cell = function(v) if (usage_ok) fmt_compact(v) else "--")
         ))
     })

@@ -17,7 +17,7 @@ mod_applications_server <- function(id, state) {
       if (!is.null(gate)) return(gate)
       cad_section(
         "Applications",
-        "Every application in scope, the status that applies to it and the source that decided it. Expand a row for the full record.",
+        "Every application in scope, the status that applies to it and the source that decided it. Filter any column, search across all of them, and expand a row for the full record.",
         aside = htmltools::tagList(
           shiny::downloadButton(ns("csv"), "CSV", class = "btn-sm btn-outline-secondary"),
           shiny::downloadButton(ns("xlsx"), "Workbook", class = "btn-sm btn-outline-secondary")
@@ -27,13 +27,13 @@ mod_applications_server <- function(id, state) {
     })
 
     output$table <- reactable::renderReactable({
-      d <- state$filtered()
+      d <- state$apps()
       shiny::req(!is.null(d))
       mode <- state$mode()
       inv <- state$inventory()
       if (!nrow(d)) {
         return(reactable::reactable(
-          data.frame(Message = "No applications match the current filters.")))
+          data.frame(Message = "No applications in scope.")))
       }
       sparks <- state$sparklines()
       usage_ok <- isTRUE(inv$meta$usage_ok)
@@ -41,7 +41,8 @@ mod_applications_server <- function(id, state) {
 
       tbl <- data.frame(
         # Held as the pipeline rank so the column sorts Migrated -> Not decided
-        # rather than alphabetically; the cell renders the pill itself.
+        # rather than alphabetically; the cell renders the pill itself, and
+        # cad_status_column() teaches the filter to read the name behind it.
         Status = match(d$migration_status, STATUS_LEVELS),
         Application = d$display_name,
         Owner = d$owner_label,
@@ -55,18 +56,13 @@ mod_applications_server <- function(id, state) {
         stringsAsFactors = FALSE, check.names = FALSE
       )
 
-      reactable::reactable(
+      cad_table(
         tbl,
-        defaultPageSize = 15,
-        showPageSizeOptions = TRUE,
-        pageSizeOptions = c(15, 25, 50, 100),
-        highlight = TRUE, compact = TRUE, borderless = TRUE,
+        page_size = 25L,
         defaultSorted = list(Status = "asc"),
         rowClass = "cad-row",
         columns = list(
-          Status = reactable::colDef(
-            width = 134, align = "left",
-            cell = function(value, index) cad_status_pill(d$migration_status[index], mode)),
+          Status = cad_status_column(d$migration_status, mode),
           Application = reactable::colDef(
             minWidth = 190,
             cell = function(value, index) {
@@ -78,7 +74,7 @@ mod_applications_server <- function(id, state) {
           Type = reactable::colDef(minWidth = 115),
           Activity = reactable::colDef(minWidth = 105),
           Trend = reactable::colDef(
-            name = "12 weeks", width = 120, sortable = FALSE,
+            name = "12 weeks", width = 120, sortable = FALSE, filterable = FALSE,
             cell = function(value, index) {
               if (!usage_ok) return("--")
               cad_sparkline(sparks[[d$guid[index]]] %||% 0L,
@@ -87,9 +83,12 @@ mod_applications_server <- function(id, state) {
                             label = sprintf("%s: weekly recorded events", d$display_name[index]))
             }),
           Events = reactable::colDef(
-            width = 92, align = "right",
+            width = 100, align = "right",
+            # A number filter reads as a threshold: "500" means 500 or more,
+            # and ">" or "<" in front of it says which way.
+            filterMethod = cad_number_filter(),
             cell = function(value) if (usage_ok) fmt_compact(value) else "--"),
-          `Last used` = reactable::colDef(width = 104, align = "right"),
+          `Last used` = reactable::colDef(width = 110, align = "right"),
           `Decided by` = reactable::colDef(minWidth = 150)
         ),
         details = function(index) {
@@ -100,7 +99,7 @@ mod_applications_server <- function(id, state) {
     })
 
     export_table <- shiny::reactive({
-      d <- state$filtered()
+      d <- state$apps()
       shiny::req(!is.null(d))
       lead <- c("guid", "name", "title", "display_name", "migration_status", "status_source",
                 "decision_date", "decided_by", "decision_notes", "owner_username",
@@ -187,7 +186,7 @@ app_detail <- function(row, mode, target_checked, usage_ok, spark) {
 
 write_workbook <- function(file, state, applications) {
   inv <- state$inventory()
-  parts <- status_parts_table(state$filtered()$migration_status)
+  parts <- status_parts_table(state$apps()$migration_status)
   summary <- empty_df(
     Status = parts$name,
     Applications = parts$count,
@@ -220,9 +219,9 @@ write_workbook <- function(file, state, applications) {
                                   textDecoration = "bold", valign = "center")
   # The per-phase rollup is the table people copy out of the front page, so
   # it belongs in the report rather than only on screen.
-  by_phase <- tryCatch(phase_summary(state$filtered()), error = function(e) data.frame())
+  by_phase <- tryCatch(phase_summary(state$apps()), error = function(e) data.frame())
   missing <- tryCatch({
-    g <- state$filtered()
+    g <- state$apps()
     g[!as_lgl(g$on_platform), intersect(c("guid", "display_name", "phase", "owner_label",
                                           "migration_status", "status_source"), names(g)),
       drop = FALSE]

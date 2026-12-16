@@ -104,20 +104,18 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.cad-sidebar .shiny-input-container { margin-bottom: 14px; }
-
-.cad-scope {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--gridline);
-  font-variant-numeric: tabular-nums;
-}
-
-.cad-sidebar-actions { margin-top: 4px; }
-
 /* --- layout ------------------------------------------------------------- */
+
+/* The filter panel used to take 292px off the page. Without it the content
+   would run the full width of whatever monitor it is opened on, which neither
+   a paragraph nor a table benefits from, so the page holds a comfortable
+   measure and centres itself instead. The navbar's own container is inside
+   <nav>, so this reaches only the content below it. */
+body.bslib-page-navbar > .container-fluid {
+  max-width: 1760px;
+  margin-inline: auto;
+  padding-top: 18px;
+}
 
 .cad-card {
   background: var(--surface-1);
@@ -834,6 +832,63 @@ body {
 
 .cad-table-wrap a { color: var(--text-primary); text-decoration: none; }
 .cad-table-wrap a:hover { color: var(--accent); text-decoration: underline; }
+
+/* reactable ships a white table surface and light hairlines of its own. They
+   are restated here by role so a table belongs to the card it sits in, in both
+   colour modes. htmlwidgets appends the widget's stylesheet after this one, so
+   every selector here has to outrank its single-class rules rather than merely
+   tie with them. */
+body .Reactable { background-color: transparent; color: var(--text-primary); }
+.Reactable .rt-table { border-color: var(--gridline); }
+.Reactable .rt-th { border-bottom: 1px solid var(--gridline); color: var(--text-secondary); }
+.Reactable .rt-td { border-top: 1px solid var(--gridline); }
+.Reactable .rt-td,
+.Reactable .rt-th { border-left-color: var(--hairline); }
+.Reactable .rt-tr-highlight:hover { background-color: var(--surface-hover); }
+.Reactable .rt-pagination { border-top: 1px solid var(--gridline); color: var(--text-secondary); }
+.Reactable .rt-page-button:hover { background-color: var(--surface-hover); }
+.Reactable .rt-page-jump,
+.Reactable .rt-page-size-select {
+  background-color: var(--surface-1);
+  border: 1px solid var(--gridline);
+  color: var(--text-primary);
+}
+.Reactable .rt-no-data { color: var(--text-muted); }
+
+/* Each table filters itself, so the filter row and the search box are part of
+   the table's own furniture rather than a panel beside it. They are styled
+   down deliberately: there when looked for, quiet when not. */
+.Reactable .rt-search {
+  border: 1px solid var(--gridline);
+  border-radius: 7px;
+  background-color: var(--surface-1);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  padding: 6px 10px;
+  margin: 0 0 10px;
+  min-width: 240px;
+}
+
+.Reactable .rt-td-filter { border-bottom: 1px solid var(--gridline); }
+
+.Reactable .rt-filter {
+  border: 1px solid var(--gridline);
+  border-radius: 6px;
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  padding: 4px 7px;
+}
+
+.Reactable .rt-search::placeholder,
+.Reactable .rt-filter::placeholder { color: var(--text-muted); }
+
+.Reactable .rt-search:focus,
+.Reactable .rt-filter:focus {
+  border: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
 
 /* --- responsive --------------------------------------------------------- */
 

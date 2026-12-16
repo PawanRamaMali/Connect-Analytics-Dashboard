@@ -47,17 +47,13 @@ ui <- page_navbar(
   fillable = FALSE,
   window_title = APP_TITLE,
 
-  sidebar = sidebar(
-    width = 292, title = "Filters", open = "desktop", class = "cad-sidebar",
-    mod_filters_ui("filters")
-  ),
-
   header = tags$head(
     tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
     tags$link(rel = "stylesheet", href = "dashboard.css"),
     tags$script(src = "charts.js", defer = NA)
   ),
 
+  nav_panel("Phases", mod_phases_ui("phases")),
   nav_panel("Overview", mod_overview_ui("overview")),
   nav_panel("Usage", mod_usage_ui("usage")),
   nav_panel("Applications", mod_applications_ui("applications")),
@@ -153,24 +149,6 @@ server <- function(input, output, session) {
     if (is.null(inv)) NULL else inv$catalog
   })
 
-  # --- filters --------------------------------------------------------------
-
-  filters <- mod_filters_server("filters", catalog)
-
-  filtered <- reactive({
-    d <- catalog()
-    if (is.null(d)) return(NULL)
-    apply_filters(d, filters$spec())
-  })
-
-  observe({
-    d <- catalog()
-    if (is.null(d)) return()
-    f <- filtered()
-    filters$set_scope(sprintf("Showing %s of %s applications.",
-                              fmt_int(nrow(f)), fmt_int(nrow(d))))
-  })
-
   # --- derived --------------------------------------------------------------
 
   # Computed once per inventory rather than once per table cell.
@@ -182,7 +160,7 @@ server <- function(input, output, session) {
 
   overview_spark <- reactive({
     inv <- inventory()
-    d <- filtered()
+    d <- catalog()
     if (is.null(inv) || is.null(d) || !nrow(d) || !isTRUE(inv$meta$usage_ok)) return(NULL)
     s <- usage_series(inv$usage_daily, d$guid, from = inv$meta$window_start,
                       to = inv$meta$fetched_at, bucket = "week")
@@ -244,8 +222,7 @@ server <- function(input, output, session) {
     inventory = inventory,
     history = history,
     register_store = store,
-    all = catalog,
-    filtered = filtered,
+    apps = catalog,
     mode = colour_mode,
     sparklines = sparklines,
     overview_spark = overview_spark,
@@ -257,6 +234,7 @@ server <- function(input, output, session) {
     refresh = function(force_live = TRUE) load_inventory(force_live = force_live)
   )
 
+  mod_phases_server("phases", state)
   mod_overview_server("overview", state)
   mod_usage_server("usage", state)
   mod_applications_server("applications", state)
