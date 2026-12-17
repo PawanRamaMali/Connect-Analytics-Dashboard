@@ -55,6 +55,9 @@ CONNECT_API_KEY=replace-with-an-administrator-api-key
 # If you are migrating to a second Connect server, set both of these and any
 # application whose name or title already exists there is reported as Migrated
 # unless the decision register says otherwise.
+#
+# tools/deploy_app.R deploys to this server too, which needs a key allowed to
+# publish. The dashboard only reads, so a reading key is enough for it.
 # CONNECT_TARGET_SERVER=https://target.example.com
 # CONNECT_TARGET_API_KEY=replace-with-a-target-api-key
 

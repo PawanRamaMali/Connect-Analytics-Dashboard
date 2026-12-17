@@ -50,8 +50,8 @@ Rscript -e 'shiny::runApp(".", launch.browser = TRUE)'
 | `CONNECT_SNAPSHOT_HISTORY` | no | `120` | How many history points to keep |
 | `CONNECT_REGISTER_PIN` | no | — | Keep the decision register in a pin instead of a CSV |
 | `CONNECT_REGISTER_PATH` | no | `data/migration_register.csv` | Where decisions are stored when no pin is set |
-| `CONNECT_TARGET_SERVER` | no | — | A second Connect server to check for already-migrated content |
-| `CONNECT_TARGET_API_KEY` | no | — | API key for that target server |
+| `CONNECT_TARGET_SERVER` | no | — | The platform being migrated to: checked for already-migrated content, and deployed to by `tools/deploy_app.R` |
+| `CONNECT_TARGET_API_KEY` | no | — | API key for that platform. Publishing rights are needed to deploy to it; reading is enough for the dashboard |
 | `CONNECT_MIGRATION_TAG_CATEGORY` | no | `Migration` | Tag category whose values carry migration status |
 | `CONNECT_USAGE_LOOKBACK_DAYS` | no | `90` | Usage window, in days (1–730) |
 | `CONNECT_TIMEOUT_SECONDS` | no | `60` | Per-request timeout |
@@ -128,6 +128,45 @@ It reads every sheet that has a GUID column and an application name, takes the p
 The baseline carries real application names, owners and e-mail addresses, so `data/scope_baseline.csv` is in `.gitignore` and excluded from the deployment bundle. Delete those lines if your team decides otherwise.
 
 Alongside the GUID and phase, the baseline can carry the decision already recorded against each application, which is what lets the dashboard open on the figures the tracker had rather than starting from zero. Its outreach columns — whether the owner replied, when they were contacted — are kept in the data and exported in the workbook, but nothing on screen counts them: every owner is written to, so a "contacted" figure would only restate the total.
+
+## Moving an application across
+
+`tools/deploy_app.R` takes one application from the source platform and deploys it to the target platform. Given a GUID, it downloads the bundle the platform is currently serving — the exact archive that was deployed, not a rebuild from source — creates content for it on the target platform, uploads that bundle and asks the target platform to deploy it. The build log is printed as it arrives, so a missing package shows up here rather than only in the target platform's own log.
+
+Everything is set in the CONFIGURATION block at the top of the file; there are no command-line options. Edit it, then source the file in RStudio or run `Rscript tools/deploy_app.R`.
+
+```r
+APP_GUID       <- ""      # the application to move, as its GUID on the source platform
+TARGET_NAME    <- ""      # empty keeps the source name
+TARGET_TITLE   <- ""      # empty keeps the source title
+REUSE_EXISTING <- FALSE   # TRUE deploys into content of that name already on the target
+COPY_ACCESS    <- FALSE   # FALSE creates it private, whatever the source allowed
+BUNDLE_FILE    <- ""      # empty uses a temporary file and deletes it afterwards
+DOWNLOAD_ONLY  <- FALSE   # TRUE fetches the bundle and stops there
+APPLY          <- FALSE   # until this is TRUE, nothing is created or deployed
+WAIT_MINUTES   <- 30      # how long to watch the build for
+```
+
+`CONNECT_SERVER` and `CONNECT_API_KEY` are the platform to read from; `CONNECT_TARGET_SERVER` and `CONNECT_TARGET_API_KEY` are the one to deploy to — the same pair the dashboard uses to notice content that has already moved. Both are only ever read from the environment.
+
+One application per run, on purpose: a migration is approved application by application, and a loop over a list is how the wrong thing gets moved quietly. Nothing on the source platform is changed — it is read, and only read — and with `APPLY <- FALSE` nothing is created on the target either: the script reads both platforms and prints exactly what it would do.
+
+If something of that name is already on the target platform it stops and says so, rather than deploying into content you did not mean to touch. `REUSE_EXISTING <- TRUE` is how you say you did mean to: the uploaded bundle becomes that content's current one, and its earlier bundles are kept.
+
+### What does not come across
+
+The bundle is the application, not its surroundings. These stay behind:
+
+| | Why |
+|---|---|
+| Environment variables | The API never returns their values. The script lists the names at the end, and the values are set by hand on the other side. |
+| Who may open it | New content is created private unless `COPY_ACCESS <- TRUE`, so an application anyone could open stays shut until somebody opens it deliberately. |
+| Schedules, tags and the vanity URL | None of it is in the bundle. |
+| Past deployments | The target platform's history starts with this one. |
+
+A failed build is usually a package, or an R or Python version, the target platform cannot provide. The content and the uploaded bundle stay where they are, so it can be deployed again once that is dealt with — the script prints the address to go and look at.
+
+Then record the decision in the dashboard's register, so the review shows a migration rather than two copies of the same application.
 
 ## Locking the drafts
 
@@ -372,6 +411,7 @@ www/dashboard.css                  design tokens, light and dark
 www/charts.js                      the chart crosshair and tooltip layer
 
 tools/build_pins.R                 read the estate and write the snapshot pins
+tools/deploy_app.R                 move one application to the target platform
 tools/import_tracker.R             turn a tracker workbook into the baseline
 tools/lock_drafts.R                lock a phase of the scope, reversibly
 tools/retire_apps.R                back up, then delete
