@@ -75,6 +75,7 @@ resolve_status <- function(catalog, register, cfg) {
     catalog$baseline_migration_decision <- rep(NA_character_, n)
   }
   if (!"found_on_target" %in% names(catalog)) catalog$found_on_target <- rep(FALSE, n)
+  if (!"locked" %in% names(catalog)) catalog$locked <- rep(FALSE, n)
 
   register <- coerce_register(register)
   idx <- match(catalog$guid, register$content_guid)
@@ -103,6 +104,17 @@ resolve_status <- function(catalog, register, cfg) {
 
   status[is.na(status)] <- "Not decided"
   source[is.na(source)] <- "No record yet"
+
+  # The lock is the retirement having been carried out, so it outranks every
+  # intention recorded above. An application that was migrated and then locked
+  # keeps "Migrated": the lock is the end of that story, not a different one.
+  locked <- api_flag(col_or(catalog, "locked", default = NA))
+  # Only for content the platform still has. Once it is gone it is Deleted,
+  # whatever the last thing done to it was.
+  here <- if ("on_platform" %in% names(catalog)) as_lgl(catalog$on_platform) else rep(TRUE, n)
+  from_lock <- locked & here & !status %in% c("Migrated", "Deleted")
+  status[from_lock] <- "Retired"
+  source[from_lock] <- "Locked on the platform"
 
   catalog$migration_status <- status
   catalog$status_source <- source
@@ -283,6 +295,12 @@ fetch_inventory <- function(cfg, progress = NULL) {
     !published, "Unpublished draft",
     ifelse(mode %in% INTERACTIVE_MODES, "Interactive",
            ifelse(mode %in% STATIC_API_MODES, "Static or API", "Unclassified content type")))
+  # Connect's own lock. Locked content cannot be opened or run, which is how a
+  # retirement is actually carried out before anybody deletes anything. A
+  # server that does not report the field at all is read as "not locked"
+  # rather than as unknown, and the Diagnostics tab says which it was.
+  catalog$locked <- api_flag(col_or(catalog, "locked", default = NA))
+  catalog$locked_message <- col_or(catalog, "locked_message")
   catalog$last_deployed <- col_or(catalog, "last_deployed_time")
   catalog$days_since_deploy <- as.numeric(floor(difftime(now, parse_time(catalog$last_deployed),
                                                          units = "days")))
@@ -332,6 +350,20 @@ fetch_inventory <- function(cfg, progress = NULL) {
                    register$migration_status[match(catalog$guid, register$content_guid)])
   log_unrecognised(log, "Tag values", catalog$tag_status_raw)
 
+  n_locked <- sum(api_flag(catalog$locked))
+  # Whether the server reported the field at all, as opposed to reporting
+  # every application as unlocked: those look identical in a count.
+  locked_reported <- "locked" %in% names(api_table(items[1]))
+  log_fetch(log, "Locked content", if (n_locked) "OK" else "EMPTY", n_locked,
+            if (!locked_reported) {
+              "This server did not report a 'locked' field. Locking arrived in Connect 2024.08.0, so nothing can be reported as Retired here."
+            } else if (n_locked) {
+              sprintf("%d of %d applications are locked on the platform, so they are reported as Retired.",
+                      n_locked, length(items))
+            } else {
+              "Nothing is locked on the platform."
+            })
+
   step("Done", 1)
   structure(list(
     catalog = catalog,
@@ -362,6 +394,8 @@ fetch_inventory <- function(cfg, progress = NULL) {
       n_apps = nrow(catalog),
       baseline_n = nrow(baseline),
       baseline_source = baseline_store(cfg)$describe,
+      locked_n = n_locked,
+      locked_reported = locked_reported,
       on_platform = sum(as_lgl(catalog$on_platform)),
       missing_from_platform = sum(!as_lgl(catalog$on_platform)),
       outside_baseline = if (nrow(baseline)) sum(!as_lgl(catalog$in_baseline)) else 0L,

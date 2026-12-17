@@ -104,7 +104,8 @@ mod_applications_server <- function(id, state) {
       lead <- c("guid", "name", "title", "display_name", "migration_status", "status_source",
                 "decision_date", "decided_by", "decision_notes", "owner_username",
                 "owner_email", "owner_name", "app_class", "app_mode", "access_scope",
-                "published", "last_deployed", "days_since_deploy", "activity",
+                "published", "locked", "locked_message", "last_deployed",
+              "days_since_deploy", "activity",
                 paste0(rep(USAGE_STREAMS, each = 3), c("_events", "_users", "_last")),
                 "identified_users", "total_events", "last_activity", "days_since_activity",
                 "found_on_target", "all_tags", "tag_status_raw", "recorded_target_url",
@@ -146,6 +147,11 @@ app_detail <- function(row, mode, target_checked, usage_ok, spark) {
                      if (has_text(row$owner_email)) paste0(" (", row$owner_email, ")") else ""),
     "Status" = cad_status_pill(row$migration_status, mode),
     "Status decided by" = cad_na(row$status_source),
+    "Locked on the platform" = if (as_lgl(row$locked)) {
+      paste("Yes - it cannot be opened or run.",
+            if (has_text(row$locked_message)) sprintf("The platform's message: %s",
+                                                      row$locked_message) else "")
+    } else "No",
     "Decision recorded" = if (has_text(row$decision_date)) {
       sprintf("%s by %s", row$decision_date, cad_na(row$decided_by, "an unnamed reviewer"))
     } else "Not recorded",

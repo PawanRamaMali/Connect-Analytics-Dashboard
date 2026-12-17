@@ -33,11 +33,10 @@ mod_overview_server <- function(id, state) {
       n_undecided <- unname(counts[["Not decided"]])
       n_decided <- total - n_undecided
       n_retire <- unname(counts[["Retire"]])
+      n_retired <- unname(counts[["Retired"]])
       n_deleted <- unname(counts[["Deleted"]])
       n_migrate <- unname(counts[["Migrated"]]) + unname(counts[["In progress"]]) +
         unname(counts[["To migrate"]])
-      replied <- sum(blank_na(d$baseline_response) == "Replied")
-      contacted <- sum(has_text(d$baseline_communication_date))
       verify <- guids_to_verify(d)
       has_baseline <- isTRUE((inv$meta$baseline_n %||% 0L) > 0L)
 
@@ -50,14 +49,14 @@ mod_overview_server <- function(id, state) {
           min = "340px",
           cad_section(
             "Migration progress",
-            sprintf("Share of the %s in scope that have reached a settled outcome: migrated, deliberately retired, or already gone from the platform.",
+            sprintf("Share of the %s in scope that have reached a settled outcome: migrated, agreed for retirement, locked on the platform, or already gone from it.",
                     pluralise(total, "application")),
             cad_hero(
               fmt_pct(n_settled / total),
               sprintf("%s settled", pluralise(n_settled, "application")),
-              sprintf("%s migrated, %s to retire and %s no longer on the platform. %s still have no decision recorded.",
+              sprintf("%s migrated, %s agreed for retirement, %s locked and %s no longer on the platform. %s still have no decision recorded.",
                       fmt_int(unname(counts[["Migrated"]])), fmt_int(n_retire),
-                      fmt_int(n_deleted), fmt_int(n_undecided))
+                      fmt_int(n_retired), fmt_int(n_deleted), fmt_int(n_undecided))
             ),
             cad_meter("Decision coverage", n_decided, total, mode = mode,
                       fill = status_colour(if (n_decided == total) "Migrated" else "To migrate", mode),
@@ -79,10 +78,15 @@ mod_overview_server <- function(id, state) {
                                       fmt_int(inv$meta$missing_from_platform %||% 0L))
                             } else sprintf("of %s on the server", fmt_int(nrow(state$apps())))),
               cad_stat_tile("Retirement decisions", fmt_int(n_retire),
-                            "agreed not to move",
+                            "agreed not to move, not yet locked",
                             swatch = status_colour("Retire", mode),
                             icon = status_icon("Retire"),
                             tip = "A retirement decision is not a completed retirement. Owner approval, dependencies, archiving and the source GUID all still need verifying."),
+              cad_stat_tile("Retired", fmt_int(n_retired),
+                            "locked on the platform",
+                            swatch = status_colour("Retired", mode),
+                            icon = status_icon("Retired"),
+                            tip = "Locked content cannot be opened or run, so the retirement has been carried out. The content is still there until somebody deletes it."),
               cad_stat_tile("Migration decisions", fmt_int(n_migrate),
                             "migrated, in progress or queued",
                             swatch = status_colour("To migrate", mode),
@@ -91,9 +95,6 @@ mod_overview_server <- function(id, state) {
                             "no decision on record",
                             swatch = status_colour("Not decided", mode),
                             icon = status_icon("Not decided")),
-              cad_stat_tile("Replies recorded", fmt_int(replied),
-                            sprintf("of %s contacted", fmt_int(contacted)),
-                            tip = "Taken from the scope baseline's outreach columns. Unrecorded communication is not inferred."),
               cad_stat_tile("GUIDs to verify", fmt_int(verify),
                             "identity not confirmed",
                             tip = "Baseline rows whose GUID was matched provisionally rather than taken directly from the platform. Confirm before acting on them.")
@@ -126,7 +127,10 @@ mod_overview_server <- function(id, state) {
         ),
 
         cad_grid(
-          outreach_card(d, mode, has_baseline),
+          cad_section(
+            "Recorded activity",
+            "Measured over the usage window. A zero is the absence of recorded events, not proof that an application is unused.",
+            ranked_count(d$activity, mode)),
           cad_section(
             "Applications by content type",
             "Interactive content usually carries the most migration effort; an unpublished draft often needs none at all.",
@@ -135,9 +139,9 @@ mod_overview_server <- function(id, state) {
         ),
 
         cad_note(sprintf(
-          "Status is resolved in this order: absence from the platform, then the decision register, then a platform tag in the '%s' category, then presence on the target platform, then 'Not decided'. The Applications tab names the deciding source for every row.",
+          "Status is resolved in this order: absence from the platform, then a lock on the platform, then the decision register, then a platform tag in the '%s' category, then presence on the target platform, then 'Not decided'. The Applications tab names the deciding source for every row.",
           cfg$tag_category)),
-        cad_note("A retirement decision is not a completed retirement, and unrecorded communication is not inferred. Verify owner approval, dependencies, archiving and the source GUID before anything is removed.")
+        cad_note("A retirement decision is not a completed retirement: 'Retire' is the decision, 'Retired' is the lock that carries it out, and 'Deleted' is the content being gone. Verify owner approval, dependencies, archiving and the source GUID before anything is removed.")
       )
     })
   })
@@ -210,25 +214,6 @@ backlog_by_owner <- function(d, mode) {
   agg$sub <- unname(email[agg$label])
   cad_ranked_bars(agg, fill = status_colour("Not decided", mode), sub_col = "sub",
                   mode = mode)
-}
-
-outreach_card <- function(d, mode, has_baseline) {
-  if (!has_baseline) {
-    return(cad_section(
-      "Recorded activity",
-      "Measured over the usage window. A zero is the absence of recorded events, not proof that an application is unused.",
-      ranked_count(d$activity, mode)))
-  }
-  s <- response_summary(d)
-  cad_section(
-    "Owner outreach",
-    "Where each application's owner conversation got to, as recorded in the scope baseline. Unrecorded communication is not inferred.",
-    if (!nrow(s)) cad_empty("The baseline carries no outreach columns.") else {
-      agg <- empty_df(label = s$Response, value = s$Count)
-      cad_ranked_bars(agg, mode = mode, max_rows = 8L)
-    },
-    cad_note("'Not verified' means the baseline has no evidence either way, not that nobody was contacted.")
-  )
 }
 
 # Snapshots are what make this possible: each one leaves a row behind, so the

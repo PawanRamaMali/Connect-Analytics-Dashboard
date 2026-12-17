@@ -27,8 +27,6 @@ BASELINE_COLUMNS <- c("source_guid", "phase", "app_name", "owner", "owner_email"
 
 PHASE_LEVELS <- c("Drafts", "Zero usage", "Active apps", "Static / API", "Not in the baseline")
 
-RESPONSE_LEVELS <- c("Replied", "No response", "Not verified", "Not contacted")
-
 empty_baseline <- function() {
   as.data.frame(stats::setNames(
     replicate(length(BASELINE_COLUMNS), character(0), simplify = FALSE), BASELINE_COLUMNS),
@@ -317,13 +315,8 @@ phase_factor <- function(x, order_by = NULL) {
   factor(x, levels = lv[lv %in% x])
 }
 
-response_factor <- function(x) {
-  lv <- unique(c(RESPONSE_LEVELS, sort(unique(as.character(x)))))
-  factor(as.character(x), levels = lv)
-}
-
-# The reference tracker reports outreach per phase: how many of each phase
-# have a decision, how many replied, how many were contacted at all.
+# The per-phase table: how each phase splits across the pipeline, from a
+# decision to migrate through to content that is gone.
 phase_summary <- function(d) {
   if (!nrow(d)) return(data.frame())
   phases <- phase_factor(d$phase, d$baseline_phase_order)
@@ -331,32 +324,22 @@ phase_summary <- function(d) {
   rows <- lapply(names(parts), function(ph) {
     i <- parts[[ph]]
     st <- d$migration_status[i]
+    # Outreach is not tracked here: every owner is written to, so a
+    # "contacted" count only ever restates the total. What the table carries
+    # is the retirement pipeline, one column per step.
     empty_df(
       Phase = ph,
       Total = length(i),
-      Retire = sum(st == "Retire"),
-      Deleted = sum(st == "Deleted"),
       Migrate = sum(st %in% c("Migrated", "In progress", "To migrate")),
-      Pending = sum(st == "Not decided"),
-      Other = sum(st == "On hold"),
-      Replied = sum(blank_na(d$baseline_response[i]) == "Replied"),
-      Contacted = sum(has_text(d$baseline_communication_date[i]))
+      Retire = sum(st == "Retire"),
+      Retired = sum(st == "Retired"),
+      Deleted = sum(st == "Deleted"),
+      Pending = sum(st == "Not decided")
     )
   })
   dplyr::bind_rows(rows)
 }
 
-response_summary <- function(d) {
-  if (!nrow(d)) return(data.frame())
-  r <- blank_na(d$baseline_response)
-  r[!has_text(r)] <- "Not contacted"
-  tb <- table(response_factor(r))
-  empty_df(Response = names(tb), Count = as.integer(tb))[as.integer(tb) > 0 |
-                                                          names(tb) %in% RESPONSE_LEVELS, ]
-}
-
-# "Provisional duplicate match - verify GUID" and anything like it: rows whose
-# identity is not certain, which is a data-quality figure the tracker leads on.
 guids_to_verify <- function(d) {
   conf <- tolower(blank_na(d$baseline_guid_match_confidence))
   sum(has_text(conf) & !grepl("direct api guid", conf, fixed = TRUE))

@@ -1842,7 +1842,7 @@
       "checksum": "3f65a9d0639debd982958bec82bc9c42"
     },
     "R/00_utils.R": {
-      "checksum": "2b9a70dd636b636b5e5ddb5912f8dd23"
+      "checksum": "348a8f6105fb30501cc68365d7467484"
     },
     "R/01_config.R": {
       "checksum": "c4ab50a37b5038a9fe5b11ccdbe56239"
@@ -1851,7 +1851,7 @@
       "checksum": "2d3904e0099db087da90680b82f7b991"
     },
     "R/03_status.R": {
-      "checksum": "b5dd3efa4bd8afc793f18df8fe8b2dfa"
+      "checksum": "c5b2cfb1aa3650787881ff8240a93602"
     },
     "R/04_pins.R": {
       "checksum": "a2ef31770badafae5f4e688201f4128c"
@@ -1863,13 +1863,13 @@
       "checksum": "1a0a10b8b48f6721a7fede2fdc0bb920"
     },
     "R/07_inventory.R": {
-      "checksum": "5fcd1fd5696756eaf8b68bc679e10df0"
+      "checksum": "52545af8489c670015a2a23e35daaf91"
     },
     "R/08_snapshot.R": {
       "checksum": "7818d239f31c5977dee6e4e47aa305d5"
     },
     "R/09_baseline.R": {
-      "checksum": "f168a9b13d39bbd8b1d8ec59c699a56d"
+      "checksum": "2620694b0be3e591f7ef177418c24159"
     },
     "R/10_viz.R": {
       "checksum": "2be28eae9cd277bf1373f45f66d165d4"
@@ -1881,16 +1881,16 @@
       "checksum": "5bf928b343d3d28ad7def529165ac260"
     },
     "R/20_mod_phases.R": {
-      "checksum": "fe5160da485e46e84d0f009057c2beca"
+      "checksum": "8cadadb093543adedceaa193910a05cf"
     },
     "R/21_mod_overview.R": {
-      "checksum": "2dacff0a3282c155de0d57b8e2dbfe36"
+      "checksum": "4058f9d6661f411dcc8474004e64771a"
     },
     "R/22_mod_usage.R": {
       "checksum": "0bf519a245b456a7227d6495bc21604e"
     },
     "R/23_mod_applications.R": {
-      "checksum": "726a72c63103f6ff47a703b676b84ea2"
+      "checksum": "fac1a461eae9c3519976f678754ce492"
     },
     "R/24_mod_decisions.R": {
       "checksum": "bd760e823332fb481be08572e5a6424c"
@@ -1899,10 +1899,10 @@
       "checksum": "1a6977d2f04fcab2826eae7ddb362a7f"
     },
     "R/26_mod_diagnostics.R": {
-      "checksum": "f459f91ba058f3effa0d79f56c090de7"
+      "checksum": "af36113fec29b7e334ee4b8ea70a0f98"
     },
     "README.md": {
-      "checksum": "39f582b7e059ddcf534c2390461cfe97"
+      "checksum": "0fd6fd1aa7728e5eb0cc48c3d87e7b87"
     },
     "www/charts.js": {
       "checksum": "1f24a7da4a0278ec22f286b357cf72b2"

@@ -8,8 +8,8 @@ It is the interactive counterpart to the one-shot inventory and contact scripts 
 
 | Tab | What it answers |
 |---|---|
-| **Phases** | The landing page: the phase table the tracker leads on, then one sub-tab per phase listing its applications with address, owner and status, plus the report downloads |
-| **Overview** | Scope size, decisions taken, outreach, where the undecided backlog sits; and — once there are two snapshots — how progress is moving over time |
+| **Phases** | The landing page: the phase table split across the migration and retirement pipeline, then one sub-tab per phase listing its applications with address, owner and status, plus the report downloads |
+| **Overview** | Scope size, decisions taken, where the undecided backlog sits; and — once there are two snapshots — how progress is moving over time |
 | **Usage** | Activity over time for the applications in scope, how much recorded traffic rides on each status, which applications are busiest, and which are quiet *and* undecided |
 | **Applications** | Every application with its status, the source that decided it, a 12-week sparkline, and a full detail panel per row |
 | **Decisions** | Record or change a decision; see the whole decision register |
@@ -127,7 +127,7 @@ It reads every sheet that has a GUID column and an application name, takes the p
 
 The baseline carries real application names, owners and e-mail addresses, so `data/scope_baseline.csv` is in `.gitignore` and excluded from the deployment bundle. Delete those lines if your team decides otherwise.
 
-Alongside the GUID and phase, the baseline can carry the outreach the review has already done — the decision recorded against each application, whether the owner replied, and when they were contacted. Those feed the front page directly, so the dashboard opens on the same figures as the tracker it replaces rather than starting from zero.
+Alongside the GUID and phase, the baseline can carry the decision already recorded against each application, which is what lets the dashboard open on the figures the tracker had rather than starting from zero. Its outreach columns — whether the owner replied, when they were contacted — are kept in the data and exported in the workbook, but nothing on screen counts them: every owner is written to, so a "contacted" figure would only restate the total.
 
 ## Locking the drafts
 
@@ -233,9 +233,17 @@ The API can describe what an application *is*. It cannot know what the team has 
 
 Every row on the Applications tab names the source that decided it, so a status is always traceable back to where it came from.
 
+### Locked content
+
+Posit Connect can lock content, after which it cannot be opened or run. That is how a retirement is carried out before anything is deleted — it is what `tools/lock_drafts.R` further down does — so the dashboard reads the catalog's `locked` field and reports locked applications as **Retired**.
+
+The lock outranks the register, a tag and the baseline, because it is the act rather than the intention: an application recorded as *To migrate* but locked on the platform is reported as **Retired**, and the Applications tab names `Locked on the platform` as the deciding source. Two exceptions. An application already resolved as **Migrated** keeps that status, because locking the source after a successful migration is the end of that story rather than a different one. An application the catalog no longer returns is **Deleted**, whatever was last done to it.
+
+Locking arrived in Connect 2024.08.0. A server that does not report the field is read as "nothing is locked", and the Diagnostics tab and the fetch log both say which of the two it was, since an unreported field and an estate with no locks look identical in a count.
+
 ### The front page
 
-Phases opens on the table the tracker leads on: every phase of the review, split by decision and by how far the owner conversation got. Beneath it, one sub-tab per phase lists the applications in that phase with its address, its owner and where its decision stands, so the page can be worked from directly rather than only read. An application the platform no longer has keeps its row in its phase; it is named rather than linked, because a link to removed content would only 404.
+Phases opens on the table the tracker leads on: every phase of the review, split across the pipeline — **Migrate** (migrated, in progress or queued), **Retire**, **Retired**, **Deleted** and **Pending**. On hold rows stay in the total and in the bar beneath it without a column of their own, and outreach is not counted at all. Beneath it, one sub-tab per phase lists the applications in that phase with its address, its owner and where its decision stands, so the page can be worked from directly rather than only read. An application the platform no longer has keeps its row in its phase; it is named rather than linked, because a link to removed content would only 404.
 
 The Overview is the shape of the whole estate rather than a working list: progress against the scope, the status split, who holds what, where the backlog sits, and the trend across snapshots.
 
@@ -266,11 +274,14 @@ Phases carries the report, because the front page is where somebody decides to s
 | **In progress** | Build, test or validation under way |
 | **To migrate** | Agreed to move, not yet started |
 | **On hold** | Blocked or deferred: a dependency, an owner or an approval is outstanding |
-| **Retire** | Agreed not to move: decommission, archive or replace instead |
+| **Retire** | Agreed not to move: decommission, archive or replace instead. The decision, not the act |
+| **Retired** | Locked on the platform, so it can no longer be opened or run: the retirement has been carried out. The content is still there until somebody deletes it |
 | **Deleted** | Tracked in the baseline, but the GUID was not found: removed from the platform |
 | **Not decided** | No decision recorded yet — the backlog the review has to clear |
 
-Tags and register entries are normalised onto this vocabulary, so `migrating`, `WIP`, `to-migrate`, `decommission` and `TBD` all land where you would expect. Anything unrecognised is reported as **Not decided** and listed in the fetch log rather than being silently dropped.
+Retirement is three statuses because it is three steps: **Retire** is the decision, **Retired** is the lock that carries it out, and **Deleted** is the content being gone. The first is something somebody types; the other two are read from the platform.
+
+Tags and register entries are normalised onto this vocabulary, and tense decides where a word lands: an intention (`decommission`, `archive`, `do not migrate`) becomes **Retire**, while a completed act (`decommissioned`, `archived`, `locked`) becomes **Retired**. Anything unrecognised is reported as **Not decided** and listed in the fetch log rather than being silently dropped.
 
 **Migrated**, **Retire** and **Deleted** all count as *settled* — the work is finished either way — which is what the headline progress figure measures. A retirement decision is not a completed retirement, though, and the dashboard says so wherever it reports one.
 

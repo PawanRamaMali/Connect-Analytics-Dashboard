@@ -79,6 +79,15 @@ col_or <- function(d, nm, default = NA_character_) {
   if (is.data.frame(d) && nm %in% names(d)) as.character(d[[nm]]) else rep(default, n)
 }
 
+# A JSON boolean normally arrives as TRUE/FALSE, but "true" and 1 both turn up
+# in the wild, and as.logical("1") is NA - which would read a locked
+# application as unlocked. Absent or unreadable is FALSE, never NA: this
+# decides a status, so it may not be three-valued.
+api_flag <- function(x) {
+  if (is.logical(x)) return(!is.na(x) & x)
+  tolower(trimws(as.character(x))) %in% c("true", "t", "yes", "y", "1")
+}
+
 as_lgl <- function(x) {
   x <- as.logical(x)
   x[is.na(x)] <- FALSE

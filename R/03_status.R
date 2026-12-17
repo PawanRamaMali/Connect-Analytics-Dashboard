@@ -3,18 +3,23 @@
 #
 # The platform API can describe what an application *is*; it cannot know what
 # the team has decided to do with it. Everything in this file is about that
-# second question: the six statuses, how other people's spellings map onto
-# them, and how each one looks.
+# second question: the statuses, how other people's spellings map onto them,
+# and how each one looks.
+#
+# Retirement happens in three steps, and they are three different statuses:
+# Retire is the decision, Retired is the lock on the platform that carries it
+# out, and Deleted is the content being gone. Only the first is something
+# somebody types; the other two are read from the platform.
 # ---------------------------------------------------------------------------
 
 # Pipeline order. The segmented bar's block order, the legend and the table's
 # sort all follow this vector, so none of them can disagree.
-STATUS_LEVELS <- c("Migrated", "In progress", "To migrate", "On hold", "Retire", "Deleted",
-                   "Not decided")
+STATUS_LEVELS <- c("Migrated", "In progress", "To migrate", "On hold", "Retire", "Retired",
+                   "Deleted", "Not decided")
 
 # A settled outcome: the work is finished, either by moving it or by agreeing
 # not to. This is what the headline progress figure measures.
-STATUS_SETTLED <- c("Migrated", "Retire", "Deleted")
+STATUS_SETTLED <- c("Migrated", "Retire", "Retired", "Deleted")
 
 # Status colour never carries meaning on its own: every status travels with
 # this icon and its label. Light and dark steps come from a palette validated
@@ -35,6 +40,9 @@ STATUS_META <- list(
   "Retire" = list(
     icon = "✕", light = "#d03b3b", dark = "#d03b3b", ink = "#ffffff",
     hint = "Agreed not to move: decommission, archive or replace instead."),
+  "Retired" = list(
+    icon = "⊗", light = "#b02a8f", dark = "#b53f99", ink = "#ffffff",
+    hint = "Locked on the platform: it can no longer be opened or run, so the retirement has been carried out. The content itself is still there until somebody deletes it."),
   "Deleted" = list(
     icon = "⌀", light = "#6250d6", dark = "#9085e9", ink = "#ffffff",
     hint = "Tracked in the scope baseline, but the GUID was not found when the catalog was read. It has been removed from the platform, by its owner or by an administrator."),
@@ -76,10 +84,15 @@ STATUS_SYNONYMS <- list(
                     "pending migration", "approved", "ready", "backlog", "yes"),
   "On hold"     = c("on hold", "on-hold", "onhold", "hold", "blocked", "paused", "deferred",
                     "waiting", "at risk", "escalated"),
-  "Retire"      = c("retire", "retired", "decommission", "decommissioned", "archive",
-                    "archived", "sunset", "do not migrate", "will not migrate",
-                    "no migration", "out of scope", "no",
+  "Retire"      = c("retire", "to retire", "decommission", "archive", "sunset",
+                    "do not migrate", "will not migrate", "no migration",
+                    "out of scope", "no",
                     "retire employee exited", "retire owner exited"),
+  # Past tense: the retirement has happened. "locked" is what the platform
+  # itself reports, and is the usual way one of these arrives.
+  "Retired"     = c("retired", "locked", "content locked", "locked on the platform",
+                    "decommissioned", "archived", "sunsetted", "retired and locked",
+                    "disabled", "switched off", "taken offline"),
   "Deleted"     = c("deleted", "delete", "removed", "gone", "not found", "missing",
                     "no longer present", "retired by user", "deleted by user",
                     "removed from the platform"),

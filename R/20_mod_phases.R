@@ -107,15 +107,15 @@ report_bar <- function(ns, d, inv) {
   )
 }
 
-# The tracker's central table: every phase, split by what has been decided and
-# how far the outreach got.
+# The central table: every phase, split across the retirement and migration
+# pipeline.
 phase_card <- function(d, mode, has_baseline) {
   s <- phase_summary(d)
   if (!nrow(s)) return(NULL)
   cad_section(
-    "Portfolio and outreach by phase",
+    "Portfolio by phase",
     if (has_baseline) {
-      "Each phase of the review, split by decision and by how far the owner conversation got."
+      "Each phase of the review, split across the pipeline: agreed to move, agreed to retire, locked on the platform, and gone from it. On hold rows are in the total and in the bar, without a column of their own."
     } else {
       "Phases come from the scope baseline. Without one every application sits in a single group."
     },
@@ -129,8 +129,7 @@ phase_card <- function(d, mode, has_baseline) {
                        list(Phase = reactable::colDef(minWidth = 200)),
                        stats::setNames(
                          lapply(setdiff(names(s), "Phase"), function(nm) {
-                           reactable::colDef(minWidth = if (nm == "Contacted") 112 else 96,
-                                             align = "right",
+                           reactable::colDef(minWidth = 96, align = "right",
                                              filterMethod = cad_number_filter())
                          }),
                          setdiff(names(s), "Phase"))))),
@@ -154,8 +153,9 @@ phase_card <- function(d, mode, has_baseline) {
             class = "cad-stack-name",
             htmltools::div(class = "cad-stack-name-main", s$Phase[i]),
             htmltools::div(class = "cad-stack-name-sub",
-                           sprintf("%s replied, %s contacted", fmt_int(s$Replied[i]),
-                                   fmt_int(s$Contacted[i])))
+                           sprintf("%s settled, %s still to decide",
+                                   fmt_int(sum(as_lgl(row$settled))),
+                                   fmt_int(sum(row$migration_status == "Not decided"))))
           ),
           htmltools::div(
             class = "cad-stack-track",

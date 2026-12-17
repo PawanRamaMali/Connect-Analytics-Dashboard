@@ -53,6 +53,10 @@ mod_diagnostics_server <- function(id, state) {
           "In precedence order. The first source with an opinion wins, and the Applications tab names it for every row.",
           htmltools::tags$ol(
             class = "cad-ol",
+            htmltools::tags$li(htmltools::tags$strong("Not on the platform"),
+                               " - the GUID is in the scope baseline but the catalog did not return it, so it is reported as 'Deleted'."),
+            htmltools::tags$li(htmltools::tags$strong("Locked on the platform"),
+                               " - the content is locked, so it cannot be opened or run and the retirement has been carried out. Reported as 'Retired'. An application already recorded as 'Migrated' keeps that status: the lock is the end of that story, not a different one."),
             htmltools::tags$li(htmltools::tags$strong("Decision register"),
                                " - a row in the register: a deliberate human decision."),
             htmltools::tags$li(htmltools::tags$strong("Platform tag"),
@@ -63,7 +67,7 @@ mod_diagnostics_server <- function(id, state) {
             htmltools::tags$li(htmltools::tags$strong("Nothing yet"),
                                " - reported as 'Not decided'.")
           ),
-          cad_note("Spellings such as 'migrating', 'wip', 'decommission' or 'TBD' are mapped onto the six statuses; anything unrecognised is reported as 'Not decided' and listed in the fetch log above."),
+          cad_note("Spellings are mapped onto the eight statuses by tense: an intention such as 'decommission' or 'do not migrate' becomes 'Retire', while a completed act such as 'decommissioned', 'archived' or 'locked' becomes 'Retired'. Anything unrecognised is reported as 'Not decided' and listed in the fetch log above."),
           cad_note("This dashboard issues GET requests only. It never deploys, never changes permissions, never deletes, and never reads the values of environment variables set on content. The register is the only thing it writes.")
         )
       )
@@ -131,6 +135,12 @@ connection_detail <- function(cfg, inv) {
               cad_na(inv$meta$target_version, "version not reported"),
               fmt_int(inv$meta$target_n %||% 0L),
               if (isTRUE(inv$meta$target_complete)) "" else ", cut short")
+    },
+    "Locked content" = if (!isTRUE(inv$meta$locked_reported)) {
+      "Not reported by this server. Locking arrived in Connect 2024.08.0; nothing can be reported as Retired here."
+    } else {
+      sprintf("%s locked on the platform, reported as Retired",
+              pluralise(inv$meta$locked_n %||% 0L, "application"))
     },
     "Decision register" = inv$meta$register_source %||% "not recorded",
     "Scope baseline" = baseline_detail(cfg, inv),
