@@ -115,7 +115,7 @@ Not sure whether it is set up? Run `tools/check_pin.R`. It prints who the server
 
 | Pin | Created by |
 |---|---|
-| `CONNECT_SNAPSHOT_PIN` and its `-history` companion | **The app**, on its first live read |
+| `CONNECT_SNAPSHOT_PIN` and its `-history` companion | **The app**, on its first live read — or **you**, with `tools/build_pins.R` |
 | `CONNECT_REGISTER_PIN` | **The app**, the first time somebody saves a decision |
 | `CONNECT_BASELINE_PIN` | **You**, by running the importer with `WRITE_TO_PIN <- TRUE` |
 
@@ -295,6 +295,26 @@ Point `CONNECT_SNAPSHOT_PIN` at a pin name and the dashboard writes everything i
 
 Decisions are deliberately *not* taken from the snapshot: the register is re-read and statuses re-resolved on load, so a decision recorded a minute ago is never hidden behind an hour-old snapshot. "Refresh" in the navbar always reads the platform live and writes a new snapshot.
 
+### Building the pins yourself
+
+`tools/build_pins.R` does the same read from wherever you run it — a Workbench session, a scheduled job — and writes the snapshot and history pins itself. It is the better arrangement for a large estate, and the only one that gives a regular history:
+
+```r
+SNAPSHOT_PIN   <- Sys.getenv("CONNECT_SNAPSHOT_PIN", unset = "")   # or a literal
+LOOKBACK_DAYS  <- Sys.getenv("CONNECT_USAGE_LOOKBACK_DAYS", unset = "90")
+FETCH_USAGE    <- TRUE      # FALSE is much faster, and loses the activity columns
+HISTORY_POINTS <- Sys.getenv("CONNECT_SNAPSHOT_HISTORY", unset = "120")
+DRY_RUN        <- FALSE     # TRUE reads and reports without writing anything
+```
+
+Each one falls back to the environment variable the dashboard already uses, so a session that can run the dashboard can run this with nothing to fill in but the pin name. `CONNECT_SERVER` and `CONNECT_API_KEY` are only ever read from the environment.
+
+Then on the deployed dashboard set `CONNECT_SNAPSHOT_PIN` to the same name, `CONNECT_SNAPSHOT_WRITE=false` so nothing but this file writes the pins, and `CONNECT_SNAPSHOT_MAX_AGE_MINUTES` to comfortably more than the gap between runs — otherwise the app decides the snapshot is stale and reads the estate itself, which is the thing you moved out of it.
+
+The script prints those three lines for you when it finishes. It also reads both pins back through the dashboard's own loader before claiming success, because a pin that was written and a pin that can be read are not the same thing.
+
+Run it where the scope baseline is. The snapshot carries the reconciliation with it — the phases, and the rows for applications the platform no longer has — so a deployment reading the snapshot needs no baseline of its own. It only needs one for the reads it does live.
+
 ## The decision register
 
 Either a pin (`CONNECT_REGISTER_PIN`) or a CSV (`CONNECT_REGISTER_PATH`, default `data/migration_register.csv`). See `data/migration_register.example.csv` for the shape:
@@ -347,6 +367,7 @@ R/26_mod_diagnostics.R
 www/dashboard.css                  design tokens, light and dark
 www/charts.js                      the chart crosshair and tooltip layer
 
+tools/build_pins.R                 read the estate and write the snapshot pins
 tools/import_tracker.R             turn a tracker workbook into the baseline
 tools/lock_drafts.R                lock a phase of the scope, reversibly
 tools/retire_apps.R                back up, then delete
