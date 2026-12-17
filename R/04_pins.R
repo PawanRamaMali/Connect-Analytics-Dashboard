@@ -111,3 +111,10 @@ pin_history_name <- function(snapshot_pin) {
   if (!has_text(snapshot_pin)) return(NA_character_)
   paste0(snapshot_pin, "-history")
 }
+
+# And so does the flat table, which is there for anybody reading the pin
+# itself rather than reading it through the dashboard.
+pin_applications_name <- function(snapshot_pin) {
+  if (!has_text(snapshot_pin)) return(NA_character_)
+  paste0(snapshot_pin, "-applications")
+}

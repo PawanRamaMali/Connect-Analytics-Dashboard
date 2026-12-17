@@ -5,13 +5,19 @@
 # RStudio, or Rscript tools/build_pins.R. There are no command-line options.
 #
 # This is the same read the dashboard does, run from somewhere that has the
-# time and the scope baseline for it. It writes two pins:
+# time and the scope baseline for it. It writes three pins:
 #
-#   <pin>           the whole inventory - every application, its owner, its
-#                   status and its recorded usage, reconciled against the
-#                   agreed scope
-#   <pin>-history   one row per run: how the estate was split by status at
-#                   that moment, which is what the progress chart plots
+#   <pin>                the whole inventory - every application, its owner,
+#                        its status and its recorded usage, reconciled against
+#                        the agreed scope. A list of tables, because that is
+#                        what the dashboard reads back, so on its own it
+#                        previews as one record rather than as an estate
+#   <pin>-history        one row per run: how the estate was split by status
+#                        at that moment, which is what the progress chart
+#                        plots. One run, one row
+#   <pin>-applications   the same applications as one flat table, one row
+#                        each, in the columns of the tracker workbook. This is
+#                        the one to open if you want to read the list
 #
 # Why run it here rather than letting the deployed app do it: a full read of a
 # large estate takes minutes, the scope baseline usually only exists on the
@@ -171,6 +177,7 @@ main <- function() {
   field("pin board", pin_board_describe(cfg))
   field("snapshot pin", pin_name(cfg, cfg$snapshot_pin))
   field("history pin", pin_name(cfg, pin_history_name(cfg$snapshot_pin)))
+  field("applications pin", pin_name(cfg, pin_applications_name(cfg$snapshot_pin)))
   field("usage window", sprintf("%d days%s", lookback,
                                 if (isTRUE(FETCH_USAGE)) "" else " (skipped)"))
   field("scope baseline", baseline_store(cfg)$describe)
@@ -273,6 +280,7 @@ main <- function() {
                  back$error %||% "it does not hold an inventory"), call. = FALSE)
   }
   history <- history_read(cfg)
+  flat <- applications_read(cfg)
   versions <- snapshot_versions(cfg)
   reloaded <- tryCatch(snapshot_load(cfg), error = function(e) NULL)
 
@@ -282,10 +290,18 @@ main <- function() {
   field("applications in the pin", fmt_int(nrow(back$value$catalog)))
   field("usage rows in the pin", fmt_int(nrow(back$value$usage_daily %||% data.frame())))
   field("stored versions", if (nrow(versions)) fmt_int(nrow(versions)) else "1")
-  field("history points", fmt_int(nrow(history)))
+  field("history points", sprintf("%s (one per run)", fmt_int(nrow(history))))
+  field("rows in the flat table", sprintf("%s x %s columns", fmt_int(nrow(flat)),
+                                          fmt_int(ncol(flat))))
   field("the dashboard loads it", if (!is.null(reloaded)) "yes" else
     sprintf("not this time: %s", snapshot_last_reason()))
   line()
+
+  if (nrow(flat) != nrow(catalog)) {
+    message("")
+    say(paste("Warning: the flat table holds %s rows for %s applications, so it is not",
+              "a complete copy of the snapshot."), fmt_int(nrow(flat)), fmt_int(nrow(catalog)))
+  }
 
   if (nrow(back$value$catalog) != nrow(catalog)) {
     stop(sprintf("The pin holds %d applications but %d were read. Do not rely on it.",
@@ -311,6 +327,15 @@ main <- function() {
   message("reading it needs no baseline of its own. It does still need one for the")
   message("times it reads live: publish that with tools/import_tracker.R, or keep the")
   message("age limit comfortably longer than your schedule here.")
+
+  message("")
+  message("Three pins are on the board now, and they are not interchangeable. The")
+  message("snapshot is a list of tables, so opened on its own it shows a single")
+  message("record; the history pin gains one row per run, so after the first run it")
+  message("holds exactly one. The one that reads like the tracker workbook, one row")
+  message("per application, is:")
+  message("")
+  message(sprintf("  %s", pin_name(cfg, pin_applications_name(cfg$snapshot_pin))))
 
   if (has_text(cfg$baseline_pin) && !pin_try_exists(board, pin_name(cfg, cfg$baseline_pin))) {
     message("")

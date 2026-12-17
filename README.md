@@ -109,13 +109,13 @@ export CONNECT_BASELINE_PIN=yourname/migration-scope
 
 Then set `CONNECT_BASELINE_PIN` on the deployed content too, and re-run the importer whenever the tracker changes.
 
-Not sure whether it is set up? Run `tools/check_pin.R`. It prints who the server thinks you are, what the pin should be called, whether it exists yet and what is in it.
+Not sure whether it is set up? Run `tools/check_pin.R`. It prints who the server thinks you are, what the pin should be called, whether it exists yet, and what each of the dashboard's pins actually holds — which is the quickest way to see why one of them looks like a single row when the estate has hundreds.
 
 ### Which pins create themselves
 
 | Pin | Created by |
 |---|---|
-| `CONNECT_SNAPSHOT_PIN` and its `-history` companion | **The app**, on its first live read — or **you**, with `tools/build_pins.R` |
+| `CONNECT_SNAPSHOT_PIN` and its `-history` and `-applications` companions | **The app**, on its first live read — or **you**, with `tools/build_pins.R` |
 | `CONNECT_REGISTER_PIN` | **The app**, the first time somebody saves a decision |
 | `CONNECT_BASELINE_PIN` | **You**, by running the importer with `WRITE_TO_PIN <- TRUE` |
 
@@ -293,11 +293,15 @@ Point `CONNECT_SNAPSHOT_PIN` at a pin name and the dashboard writes everything i
 - **History.** Each snapshot appends one small row to a companion `<name>-history` pin. That is what the *Migration progress over time* chart plots; without it, progress can only ever be shown as of today.
 - **A shared view.** Everyone looking at the dashboard sees the same figures, rather than each session reading the platform at a slightly different moment.
 
+Three pins come out of this, and they are not interchangeable. `<name>` is the snapshot itself: a list of tables, because that is the shape the dashboard reads back, so opened on its own it shows a single record rather than an estate. `<name>-history` gains one row per snapshot, so after the first run it holds exactly one. `<name>-applications` is the one to open if you want to read the list: one row per application, in the columns of the tracker workbook, with a `Phase` column standing in for its sheets. It is written from the same rows as the snapshot every time, so the two never disagree.
+
+The outreach columns are not in it. Every owner in scope is written to, so a recorded response is an intention rather than a fact; what the platform knows instead — whether the content is still there, and whether it has been locked — takes their place.
+
 Decisions are deliberately *not* taken from the snapshot: the register is re-read and statuses re-resolved on load, so a decision recorded a minute ago is never hidden behind an hour-old snapshot. "Refresh" in the navbar always reads the platform live and writes a new snapshot.
 
 ### Building the pins yourself
 
-`tools/build_pins.R` does the same read from wherever you run it — a Workbench session, a scheduled job — and writes the snapshot and history pins itself. It is the better arrangement for a large estate, and the only one that gives a regular history:
+`tools/build_pins.R` does the same read from wherever you run it — a Workbench session, a scheduled job — and writes all three pins itself. It is the better arrangement for a large estate, and the only one that gives a regular history:
 
 ```r
 SNAPSHOT_PIN   <- Sys.getenv("CONNECT_SNAPSHOT_PIN", unset = "")   # or a literal
@@ -311,7 +315,7 @@ Each one falls back to the environment variable the dashboard already uses, so a
 
 Then on the deployed dashboard set `CONNECT_SNAPSHOT_PIN` to the same name, `CONNECT_SNAPSHOT_WRITE=false` so nothing but this file writes the pins, and `CONNECT_SNAPSHOT_MAX_AGE_MINUTES` to comfortably more than the gap between runs — otherwise the app decides the snapshot is stale and reads the estate itself, which is the thing you moved out of it.
 
-The script prints those three lines for you when it finishes. It also reads both pins back through the dashboard's own loader before claiming success, because a pin that was written and a pin that can be read are not the same thing.
+The script prints those three lines for you when it finishes, and names the pin that reads like the tracker. It also reads every pin back through the dashboard's own loader before claiming success, because a pin that was written and a pin that can be read are not the same thing.
 
 Run it where the scope baseline is. The snapshot carries the reconciliation with it — the phases, and the rows for applications the platform no longer has — so a deployment reading the snapshot needs no baseline of its own. It only needs one for the reads it does live.
 

@@ -10,8 +10,10 @@
 # Connect a pin is named "<your username>/<something>", and a name without the
 # username in front will not resolve.
 #
-# This prints who the server thinks you are, what your pin name should be, and
-# whether the pin exists yet.
+# This prints who the server thinks you are, what your pin name should be,
+# whether the pin exists yet, and what each of the dashboard's pins actually
+# holds - which is the quickest way to see why one of them looks like a single
+# row when the estate has hundreds.
 # ---------------------------------------------------------------------------
 
 
@@ -20,6 +22,7 @@
 SERVER <- Sys.getenv("CONNECT_SERVER", unset = "")
 API_KEY <- Sys.getenv("CONNECT_API_KEY", unset = "")
 BASELINE_PIN <- Sys.getenv("CONNECT_BASELINE_PIN", unset = "")
+SNAPSHOT_PIN <- Sys.getenv("CONNECT_SNAPSHOT_PIN", unset = "")
 
 # ---------------------------------------------------------------------------
 
@@ -38,7 +41,8 @@ main <- function() {
   for (f in sort(list.files(lib, pattern = "[.][Rr]$", full.names = TRUE))) source(f)
 
   Sys.setenv(CONNECT_SERVER = SERVER, CONNECT_API_KEY = API_KEY,
-             CONNECT_BASELINE_PIN = BASELINE_PIN)
+             CONNECT_BASELINE_PIN = BASELINE_PIN,
+             CONNECT_SNAPSHOT_PIN = SNAPSHOT_PIN)
   cfg <- app_config()
 
   say <- function(label, value) message(sprintf("  %-22s %s", label, value))
@@ -83,6 +87,44 @@ main <- function() {
     return(invisible(FALSE))
   }
   say("board reachable", "yes")
+
+  # What usually confuses somebody looking at this board is which pin holds
+  # what. The snapshot is a list of tables, so on its own it previews as one
+  # record; the history pin gains a row per run, so after one run it holds
+  # exactly one; and only the flat table reads like the tracker. Rather than
+  # explain that, say what is in each of them.
+  if (has_text(cfg$snapshot_pin)) {
+    holds <- function(x) {
+      if (is.data.frame(x)) {
+        return(sprintf("a table, %s rows x %s columns", fmt_int(nrow(x)), fmt_int(ncol(x))))
+      }
+      if (is.list(x)) {
+        parts <- vapply(names(x), function(nm) {
+          v <- x[[nm]]
+          if (is.data.frame(v)) sprintf("%s (%s rows)", nm, fmt_int(nrow(v))) else nm
+        }, character(1), USE.NAMES = FALSE)
+        return(sprintf("a list of %d: %s", length(x), paste(parts, collapse = ", ")))
+      }
+      sprintf("a %s of length %s", class(x)[1], fmt_int(length(x)))
+    }
+
+    line()
+    message("What is in each of the snapshot pins")
+    for (nm in c(cfg$snapshot_pin, pin_history_name(cfg$snapshot_pin),
+                 pin_applications_name(cfg$snapshot_pin))) {
+      resolved <- pin_name(cfg, nm)
+      what <- if (!pin_try_exists(board, resolved)) {
+        "not written yet"
+      } else {
+        r <- pin_try_read(board, resolved, cfg$api_key)
+        if (isTRUE(r$ok)) holds(r$value) else sprintf("could not be read: %s", r$error)
+      }
+      message(sprintf("  %-38s %s", resolved, what))
+    }
+    message("")
+    message("The one to open if you want the list of applications, one row each, is")
+    message(sprintf("%s.", pin_name(cfg, pin_applications_name(cfg$snapshot_pin))))
+  }
 
   suggested <- sprintf("%s/migration-scope", me$username)
   message("")

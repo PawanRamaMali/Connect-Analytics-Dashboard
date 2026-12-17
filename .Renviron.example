@@ -28,6 +28,11 @@ CONNECT_API_KEY=replace-with-an-administrator-api-key
 # viewer opens it in a fraction of a second. Each snapshot also leaves one row
 # in a companion "<name>-history" pin, which is what the migration-progress
 # chart plots: without it, progress can only be shown as of today.
+#
+# A third pin, "<name>-applications", holds the same applications as one flat
+# table in the tracker workbook's own columns. The dashboard never reads it;
+# it is there so that opening the pin shows the list rather than a single
+# record, which is all the snapshot itself can show.
 # CONNECT_SNAPSHOT_PIN=yourname/connect-analytics-snapshot
 
 # Where pins live. Unset, they go to the Connect server named above using the

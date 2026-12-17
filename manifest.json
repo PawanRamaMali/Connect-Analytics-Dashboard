@@ -1824,7 +1824,7 @@
   },
   "files": {
     ".Renviron.example": {
-      "checksum": "3fbda847d24bfc93381ce2e9d3b4f68e"
+      "checksum": "09286062c5de28016594a265d8a298bb"
     },
     "app.R": {
       "checksum": "10a2ef5833c69f450bfd2f12360095fe"
@@ -1854,7 +1854,7 @@
       "checksum": "c5b2cfb1aa3650787881ff8240a93602"
     },
     "R/04_pins.R": {
-      "checksum": "a2ef31770badafae5f4e688201f4128c"
+      "checksum": "cfad659269cdd174c0d59852142e46e8"
     },
     "R/05_register.R": {
       "checksum": "027554ccdb16d1bcfdc1277286264a0b"
@@ -1866,10 +1866,10 @@
       "checksum": "52545af8489c670015a2a23e35daaf91"
     },
     "R/08_snapshot.R": {
-      "checksum": "7818d239f31c5977dee6e4e47aa305d5"
+      "checksum": "4c0a8525d4e85f21e3ab1dc8748b917c"
     },
     "R/09_baseline.R": {
-      "checksum": "2620694b0be3e591f7ef177418c24159"
+      "checksum": "5e454370e3bda43580ac923a8c1ceccc"
     },
     "R/10_viz.R": {
       "checksum": "2be28eae9cd277bf1373f45f66d165d4"
@@ -1902,7 +1902,7 @@
       "checksum": "af36113fec29b7e334ee4b8ea70a0f98"
     },
     "README.md": {
-      "checksum": "79b31d6083ca1085f77a8058ac598259"
+      "checksum": "efb25f51b6798d8f11e1011129aeb4e3"
     },
     "www/charts.js": {
       "checksum": "1f24a7da4a0278ec22f286b357cf72b2"

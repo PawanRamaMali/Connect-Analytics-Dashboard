@@ -344,3 +344,81 @@ guids_to_verify <- function(d) {
   conf <- tolower(blank_na(d$baseline_guid_match_confidence))
   sum(has_text(conf) & !grepl("direct api guid", conf, fixed = TRUE))
 }
+
+# --- the tracker shape ------------------------------------------------------
+
+# The workbook this review runs on is one sheet per phase, one row per
+# application, with the identifiers to the right of the names. The inventory
+# pin holds a list of tables, which is the right shape for the dashboard and
+# the wrong shape for anybody who opens the pin itself - as a list it reads as
+# a single record. So the same rows are also written out flat, in the
+# workbook's own columns, with Phase standing in for the sheets.
+#
+# The outreach columns are not here. Every owner in scope is written to, so
+# "Response" and "Communication Date" record an intention rather than a fact.
+# What the platform knows instead - whether the content is still there, and
+# whether it has been locked - takes their place.
+TRACKER_COLUMNS <- c("S.No", "Phase", "App Name", "Owner", "Owner Email",
+                     "Migration Decision", "Decided from", "On the platform",
+                     "Locked", "Usage (90 days)", "Sessions (90d)",
+                     "Visits (90d)", "Observed users",
+                     "Usage / action recommendation", "Last deployed",
+                     "API content name", "Content type", "Owner account",
+                     "Backend verification", "Execution status", "Source GUID",
+                     "GUID match confidence", "Source URL", "Owner GUID",
+                     "Comments")
+
+empty_tracker_table <- function() {
+  as.data.frame(stats::setNames(
+    replicate(length(TRACKER_COLUMNS), character(0), simplify = FALSE),
+    TRACKER_COLUMNS), check.names = FALSE, stringsAsFactors = FALSE)
+}
+
+tracker_table <- function(d) {
+  if (is.null(d) || !is.data.frame(d) || !nrow(d)) return(empty_tracker_table())
+
+  num <- function(nm) suppressWarnings(as.numeric(col_or(d, nm)))
+  txt <- function(nm) blank_na(col_or(d, nm))
+
+  # Phase first, then the pipeline, then the name: the order the sheets are
+  # read in, so a row keeps roughly the place it had in the workbook.
+  phase <- phase_factor(col_or(d, "phase"), col_or(d, "baseline_phase_order"))
+  ord <- order(phase, match(col_or(d, "migration_status"), STATUS_LEVELS),
+               tolower(txt("display_name")))
+  d <- d[ord, , drop = FALSE]
+  phase <- phase[ord]
+
+  notes <- txt("decision_notes")
+  notes[!has_text(notes)] <- txt("baseline_comments")[!has_text(notes)]
+
+  out <- list(
+    # Numbered within the phase, the way each sheet numbers its own rows.
+    as.integer(stats::ave(seq_len(nrow(d)), phase, FUN = seq_along)),
+    as.character(phase),
+    txt("display_name"),
+    txt("owner_label"),
+    txt("owner_email"),
+    txt("migration_status"),
+    txt("status_source"),
+    as_lgl(col_or(d, "on_platform", default = TRUE)),
+    api_flag(col_or(d, "locked", default = NA)),
+    txt("activity"),
+    num("sessions_events"),
+    num("visits_events"),
+    num("identified_users"),
+    txt("baseline_usage_recommendation"),
+    substr(txt("last_deployed"), 1, 10),
+    txt("name"),
+    txt("app_mode"),
+    txt("owner_username"),
+    txt("baseline_backend_verification"),
+    txt("baseline_execution_status"),
+    txt("guid"),
+    txt("baseline_guid_match_confidence"),
+    txt("app_url"),
+    txt("owner_guid"),
+    notes
+  )
+  as.data.frame(stats::setNames(out, TRACKER_COLUMNS),
+                check.names = FALSE, stringsAsFactors = FALSE)
+}

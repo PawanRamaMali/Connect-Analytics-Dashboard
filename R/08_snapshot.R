@@ -5,12 +5,15 @@
 # load is unkind. Instead the dashboard writes what it read to a versioned
 # pin, and the next viewer gets that in a fraction of a second.
 #
-# Two pins are kept:
+# Three pins are kept:
 #
-#   <pin>           the whole inventory, versioned - each version is a
-#                   photograph of the estate on the day it was taken
-#   <pin>-history   one small row per snapshot, which is what makes migration
-#                   progress plottable over time without reading every version
+#   <pin>                the whole inventory, versioned - each version is a
+#                        photograph of the estate on the day it was taken
+#   <pin>-history        one small row per snapshot, which is what makes
+#                        migration progress plottable over time without
+#                        reading every version
+#   <pin>-applications   the same applications as one flat table, in the
+#                        tracker's own columns, for reading the pin directly
 #
 # Decisions are deliberately NOT taken from the snapshot: the register is
 # re-read and statuses re-resolved on load, so a decision recorded a minute ago
@@ -104,8 +107,47 @@ snapshot_save <- function(cfg, inv) {
                     settled = sum(as_lgl(inv$catalog$settled)),
                     fetched_utc = iso_utc(inv$meta$fetched_at)),
     key = cfg$api_key)
-  if (res$ok) history_append(cfg, inventory_summary_row(inv$catalog, inv$meta$fetched_at))
+  if (res$ok) {
+    history_append(cfg, inventory_summary_row(inv$catalog, inv$meta$fetched_at))
+    applications_save(cfg, inv)
+  }
   res
+}
+
+# --- the flat table ---------------------------------------------------------
+
+# The snapshot pin holds a list of tables, because that is what the dashboard
+# needs back. Opened on its own it therefore reads as one record rather than
+# as an estate, which is no use to somebody who just wants the list. The same
+# rows go out again here as a single table in the tracker's own columns.
+#
+# Unversioned on purpose: the versions worth keeping are the snapshot's, and
+# this is a reading copy of the most recent one.
+applications_save <- function(cfg, inv) {
+  if (!snapshot_available(cfg)) return(invisible(FALSE))
+  board <- pin_board(cfg)
+  name <- pin_name(cfg, pin_applications_name(cfg$snapshot_pin))
+  if (is.null(board) || !has_text(name)) return(invisible(FALSE))
+  d <- tracker_table(inv$catalog)
+  res <- pin_try_write(
+    board, d, name,
+    title = "Connect Analytics Dashboard - applications in scope",
+    description = sprintf("One row per application in scope, as read from %s on %s.",
+                          inv$meta$server, iso_utc(inv$meta$fetched_at)),
+    metadata = list(applications = nrow(d),
+                    fetched_utc = iso_utc(inv$meta$fetched_at)),
+    key = cfg$api_key, versioned = FALSE)
+  invisible(res$ok)
+}
+
+applications_read <- function(cfg) {
+  if (!snapshot_available(cfg)) return(empty_tracker_table())
+  board <- pin_board(cfg)
+  name <- pin_name(cfg, pin_applications_name(cfg$snapshot_pin))
+  if (!pin_try_exists(board, name)) return(empty_tracker_table())
+  res <- pin_try_read(board, name, cfg$api_key)
+  if (!res$ok || !is.data.frame(res$value)) return(empty_tracker_table())
+  res$value
 }
 
 # --- history ----------------------------------------------------------------
